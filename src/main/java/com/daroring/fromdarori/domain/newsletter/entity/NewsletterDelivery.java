@@ -53,6 +53,15 @@ public class NewsletterDelivery {
     @Column(name = "failure_reason", columnDefinition = "text")
     private String failureReason;
 
+    @Column(name = "quiz_choice_index")
+    private Integer quizChoiceIndex;
+
+    @Column(name = "quiz_correct")
+    private Boolean quizCorrect;
+
+    @Column(name = "quiz_answered_at")
+    private OffsetDateTime quizAnsweredAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -95,6 +104,13 @@ public class NewsletterDelivery {
         status = outcome;
         failureReason = reason;
         nextRetryAt = retryAt;
+    }
+
+    public void recordQuizAnswer(int choiceIndex, boolean correct, OffsetDateTime answeredAt) {
+        if (quizAnsweredAt != null) return;
+        quizChoiceIndex = choiceIndex;
+        quizCorrect = correct;
+        quizAnsweredAt = answeredAt;
     }
 
     private boolean isCurrentAttempt(int attempt) {
