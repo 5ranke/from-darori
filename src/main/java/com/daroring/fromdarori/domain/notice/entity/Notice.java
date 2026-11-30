@@ -45,4 +45,24 @@ public class Notice {
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 20)
     private NoticeCategory category;
+
+    public static Notice create(String title, NoticeCategory category,
+                                String body, Boolean isPinned, AdminUser admin) {
+        Notice notice = new Notice();
+        notice.body = body;
+        notice.isPinned = isPinned;
+        notice.createdBy = admin;
+        notice.title = title;
+        notice.category = category;
+        return notice;
+    }
+
+    public void update(String title, NoticeCategory category,
+                       String body, Boolean isPinned) {
+        if (title != null) this.title = title;
+        if (category != null) this.category = category;
+        if (body != null) this.body = body;
+        if (isPinned != null) this.isPinned = isPinned;
+        this.updatedAt = OffsetDateTime.now();
+    }
 }
