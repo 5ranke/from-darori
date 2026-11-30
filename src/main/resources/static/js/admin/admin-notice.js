@@ -28,6 +28,7 @@
     const controls = [...document.querySelectorAll('#notice-form button, #notice-list button, #notice-pagination button, #notice-search-form button')];
     const disabled = controls.map(node => node.disabled);
     controls.forEach(node => { node.disabled = true; });
+    status('');
     try { await action(); }
     catch (error) { status(error.message || '처리하지 못했습니다. 다시 시도해 주세요.'); }
     finally { controls.forEach((node, index) => { node.disabled = disabled[index]; }); busy = false; }
@@ -65,7 +66,6 @@
     $('notice-title').value = item.title; $('notice-body').value = item.body; $('notice-pinned').checked = item.isPinned;
     form.querySelectorAll('[name="category"]').forEach(input => { input.checked = input.value === item.category; });
     showErrors({}); countTitle(); $('notice-form-heading').textContent = '공지사항 수정'; $('notice-save').textContent = '수정 저장'; $('notice-cancel-edit').hidden = false;
-    status('선택한 공지를 수정하고 있습니다.');
     $('notice-form-heading').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('notice-title').focus({ preventScroll: true });
   }
   async function render() {
@@ -85,10 +85,10 @@
       const date = document.createElement('p'); date.className = 'notice-meta'; date.textContent = formatDate(item.createdAt);
       copy.append(tags, title, date);
       const actions = document.createElement('div'); actions.className = 'notice-row-actions';
-      const pin = button(item.isPinned ? '고정 해제' : '고정', 'admin-button admin-button--outline', async () => { await data.setPinned(item.noticeId, !item.isPinned); await render(); status('공지의 고정 설정을 변경했습니다.'); });
+      const pin = button(item.isPinned ? '고정 해제' : '고정', 'admin-button admin-button--outline', async () => { await data.setPinned(item.noticeId, !item.isPinned); await render(); });
       const remove = button('삭제', 'admin-button admin-button--outline', () => showDialog({
         title: '공지를 삭제하시겠습니까?', description: `아래 공지가 사이트에서 삭제됩니다.\n\n${item.title}`,
-        confirmLabel: '삭제하기', onConfirm: () => run(async () => { await data.remove(item.noticeId); if (editingId === item.noticeId) resetEditor(); await render(); status('공지를 삭제했습니다.'); $('notice-list-heading').focus(); })
+        confirmLabel: '삭제하기', onConfirm: () => run(async () => { await data.remove(item.noticeId); if (editingId === item.noticeId) resetEditor(); await render(); $('notice-list-heading').focus(); })
       }));
       const change = button('수정', 'admin-button admin-button--primary', () => edit(item.noticeId));
       for (const control of [pin, remove, change]) control.setAttribute('aria-label', `${item.title} ${control.textContent}`);
@@ -118,11 +118,11 @@
       const wasEditing = Boolean(editingId);
       if (wasEditing) await data.update(editingId, input); else await data.create(input);
       resetEditor(); query = ''; $('notice-search').value = ''; page = 1; await render();
-      status(wasEditing ? '공지를 수정했습니다.' : '공지를 등록했습니다.'); $('notice-list-heading').focus();
+      $('notice-list-heading').focus();
     });
   });
   $('notice-title').addEventListener('input', countTitle);
-  $('notice-cancel-edit').addEventListener('click', () => { if (!busy) { resetEditor(); status('수정을 취소했습니다.'); $('notice-title').focus(); } });
+  $('notice-cancel-edit').addEventListener('click', () => { if (!busy) { resetEditor(); status(''); $('notice-title').focus(); } });
   $('notice-search-form').addEventListener('submit', event => { event.preventDefault(); run(async () => { query = $('notice-search').value.trim(); page = 1; await render(); }); });
   $('notice-search-reset').addEventListener('click', () => run(async () => { query = ''; $('notice-search').value = ''; page = 1; await render(); }));
   resetEditor(); run(render);

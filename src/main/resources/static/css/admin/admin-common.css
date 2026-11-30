@@ -63,6 +63,8 @@
 .admin-page .admin-footer { border-top: 1px solid var(--admin-border); }
 .admin-page .admin-footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 108px; }
 .admin-page .admin-footer-info { display: flex; gap: 12px; color: #a0a0a7; font-size: 14px; flex-wrap: wrap; }
+.admin-page .admin-footer-contact { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.admin-page .admin-footer-contact:hover { text-decoration: underline; }
 .admin-page .admin-footer-action { border: 0; padding: 0; color: inherit; background: transparent; }
 /* 다음 관리 화면에서 재사용할 입력창과 선택 버튼 */
 .admin-page .admin-input { display: block; width: 100%; padding: 14px; border: 1px solid var(--admin-border); border-radius: 12px; background: white; color: var(--admin-text); }

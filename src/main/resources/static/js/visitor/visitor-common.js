@@ -19,7 +19,7 @@
     admin: new URL('admin/login.html', staticRoot).href
   };
   // Figma 푸터의 임시 값입니다. 운영용 이메일 확정 전까지 메일 발송 링크로 연결하지 않습니다.
-  const placeholderEmail = 'example@gmail.com';
+  const contactEmail = 'wjdtnwls0106@gmail.com';
   let currentPage = document.body.dataset.visitorPage || 'home';
 
   function element(tag, className, text) {
@@ -80,8 +80,8 @@
       const footer = element('footer', 'visitor-footer');
       const inner = element('div', 'visitor-container visitor-footer-inner');
       const info = element('div', 'visitor-footer-info');
-      const contact = element('span', 'visitor-contact', `문의 | ${placeholderEmail}`);
-      contact.dataset.visitorPlaceholder = 'true';
+      const contact = element('a', 'visitor-contact', `문의 | ${contactEmail}`);
+      contact.href = `mailto:${contactEmail}`;
       info.append(contact, item('unsubscribe', '구독해지', 'visitor-footer-action'));
       inner.append(logo(), info);
       footer.append(inner); footerHost.replaceChildren(footer);
