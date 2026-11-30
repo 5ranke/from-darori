@@ -12,6 +12,7 @@
   <script defer src="../js/admin/admin-auth.js"></script>
   <script defer src="../js/admin/admin-common.js"></script>
   <script defer src="../js/admin/admin-auth-guard.js"></script>
+  <script defer src="../js/notice-api.js"></script>
   <script defer src="../js/admin/admin-notice-data.js"></script>
   <script defer src="../js/admin/admin-notice.js"></script>
 </head>
@@ -37,7 +38,6 @@
       <section class="admin-card notice-panel" id="notice-main" aria-labelledby="notice-form-heading">
         <h2 id="notice-form-heading" tabindex="-1">공지사항 작성</h2>
         <p class="notice-intro">작성한 공지는 공지사항 목록에 올릴 내용으로 저장돼요.</p>
-        <p class="notice-demo">예시 데이터 미리보기 · 실제 서버와 연결되지 않았습니다.<br>등록·수정·삭제·고정 변경은 이 화면에서만 적용되며 새로고침하면 초기화됩니다.</p>
         <form id="notice-form" novalidate>
           <div class="notice-field">
             <div class="notice-label-row"><label for="notice-title">제목 <span class="admin-sr-only">필수</span></label><span class="notice-count" id="notice-title-count">0 / 80자</span></div>
@@ -59,15 +59,15 @@
             <textarea class="admin-input" id="notice-body" name="body" rows="7" placeholder="공지사항을 입력하세요." required aria-describedby="notice-body-error"></textarea>
             <p class="notice-error" id="notice-body-error" hidden></p>
           </div>
-          <label class="notice-pin-label"><input type="checkbox" id="notice-pinned" name="is_pinned">목록 맨 위에 고정</label>
+          <label class="notice-pin-label"><input type="checkbox" id="notice-pinned" name="isPinned">목록 맨 위에 고정</label>
           <div class="notice-form-actions"><button type="submit" class="admin-button admin-button--primary" id="notice-save">공지 등록</button><button type="button" class="admin-button admin-button--outline" id="notice-cancel-edit" hidden>수정 취소</button></div>
         </form>
         <p class="notice-status" id="notice-status" role="status" aria-live="polite"></p>
         <section class="notice-list-section" aria-labelledby="notice-list-heading">
           <h2 id="notice-list-heading" tabindex="-1">등록된 공지 <span id="notice-total"></span></h2>
           <form class="notice-search" id="notice-search-form" role="search">
-            <label for="notice-search" class="admin-sr-only">공지 제목 검색</label>
-            <input type="search" class="admin-input" id="notice-search" placeholder="공지 제목으로 검색하세요.">
+            <label for="notice-search" class="admin-sr-only">공지 검색</label>
+            <input type="search" class="admin-input" id="notice-search" placeholder="제목 또는 내용으로 검색하세요.">
             <button type="submit" class="admin-button admin-button--outline">검색</button>
             <button type="button" class="admin-button admin-button--outline" id="notice-search-reset">초기화</button>
           </form>
@@ -89,8 +89,7 @@
     <h2 id="notice-detail-title"></h2>
     <p class="notice-meta" id="notice-detail-date"></p>
     <div class="notice-detail-body" id="notice-detail-body"></div>
-    <p class="notice-detail-demo">예시 공지입니다. 실제 서버 데이터가 아닙니다.</p>
   </dialog>
-  <noscript><p class="admin-container">인증 확인을 위해 JavaScript를 활성화해 주세요.</p><p class="admin-container">공지사항 미리보기를 사용하려면 JavaScript를 활성화해 주세요.</p></noscript>
+  <noscript><p class="admin-container">인증 확인을 위해 JavaScript를 활성화해 주세요.</p><p class="admin-container">공지사항 관리를 사용하려면 JavaScript를 활성화해 주세요.</p></noscript>
 </body>
 </html>
