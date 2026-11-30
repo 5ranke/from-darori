@@ -1,5 +1,7 @@
 package com.daroring.fromdarori.domain.subscriber.service;
 
+import com.daroring.fromdarori.domain.newsletter.repository.NewsletterDeliveryRepository;
+import com.daroring.fromdarori.domain.newsletter.repository.NewsletterDeliveryRepository.QuizCount;
 import com.daroring.fromdarori.domain.story.exception.ApiException;
 import com.daroring.fromdarori.domain.subscriber.dto.*;
 import com.daroring.fromdarori.domain.subscriber.entity.Subscriber;
@@ -15,22 +17,29 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class AdminSubscriberService {
     private final SubscriberRepository subscriberRepository;
     private final UnsubscriberRepository unsubscriberRepository;
+    private final NewsletterDeliveryRepository newsletterDeliveries;
 
     @Transactional(readOnly = true)
     public SubscriberInfoResponse getSubscribers(int page, int size) {
         Sort sort = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
         PageRequest pageable = PageRequest.of(page, size, sort);
         Page<Subscriber> subscriberPage = subscriberRepository.findByStatus(SubscriberStatus.ACTIVE, pageable);
+        var subscriberIds = subscriberPage.getContent().stream().map(Subscriber::getId).toList();
+        Map<UUID, Long> quizCounts = subscriberIds.isEmpty() ? Map.of()
+                : newsletterDeliveries.countCorrectQuizAnswers(subscriberIds).stream()
+                        .collect(Collectors.toMap(QuizCount::getSubscriberId, QuizCount::getCorrectCount));
         return new SubscriberInfoResponse(
                 subscriberPage.getContent().stream()
-                        .map(SubscriberItemResponse::from)
+                        .map(subscriber -> SubscriberItemResponse.from(subscriber, quizCounts.getOrDefault(subscriber.getId(), 0L)))
                         .toList(),
                 subscriberPage.getNumber(),
                 subscriberPage.getSize(),

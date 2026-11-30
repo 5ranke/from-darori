@@ -65,11 +65,9 @@
 .visitor-letter-page .visitor-letter-section h2, .visitor-letter-page .visitor-letter-quiz { scroll-margin-block-start: 24px; }
 .visitor-letter-page .visitor-letter-quiz { margin-top: 48px; padding: 32px; background: #f6f6f7; border-radius: 24px; }
 .visitor-letter-page .visitor-letter-quiz h2 { margin: 0 0 24px; padding-bottom: 12px; border-bottom: 1px solid var(--visitor-line); font-size: 22px; }
-.visitor-letter-page .visitor-letter-quiz fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
-.visitor-letter-page .visitor-letter-quiz legend { padding: 0; margin-bottom: 20px; font-size: 17px; line-height: 1.6; }
-.visitor-letter-page .visitor-letter-quiz label { display: flex; align-items: center; gap: 10px; margin-block: 12px; font-size: 17px; }
-.visitor-letter-page .visitor-letter-quiz input { width: 20px; height: 20px; margin: 0; accent-color: var(--visitor-accent); }
-.visitor-letter-page .visitor-letter-quiz button { min-height: 40px; padding: 8px 24px; border: 0; border-radius: 8px; background: #ffccbe; color: #fff; font: inherit; font-size: 16px; cursor: not-allowed; }
+.visitor-letter-page .visitor-letter-quiz-question { margin: 0 0 16px; font-size: 17px; }
+.visitor-letter-page .visitor-letter-quiz-choices { margin: 0; padding-inline-start: 24px; font-size: 17px; }
+.visitor-letter-page .visitor-letter-quiz-choices li + li { margin-top: 8px; }
 .visitor-letter-page .visitor-letter-unavailable { margin: 32px 0 0; font-size: 18px; line-height: 1.7; color: #737379; }
 .visitor-letter-page .visitor-letter-intro:empty { display: none; }
 .visitor-letter-page .visitor-letter-main :focus-visible { outline: 3px solid var(--visitor-accent); outline-offset: 4px; }
@@ -92,5 +90,15 @@
   .visitor-letter-page .visitor-letter-section h2, .visitor-letter-page .visitor-letter-quiz h2 { font-size: 20px; }
   .visitor-letter-page .visitor-letter-section h3 { font-size: 17px; }
   .visitor-letter-page .visitor-letter-quiz { padding: 24px; }
-  .visitor-letter-page .visitor-letter-quiz legend, .visitor-letter-page .visitor-letter-quiz label { font-size: 16px; }
+  .visitor-letter-page .visitor-letter-quiz-question, .visitor-letter-page .visitor-letter-quiz-choices { font-size: 16px; }
 }
+
+.visitor-letter-page .visitor-newsletter-quiz { max-width: 640px; width: calc(100% - 32px); padding-block-end: 48px; }
+.visitor-letter-page .visitor-newsletter-quiz h1 { margin: 0 0 20px; font-size: 24px; }
+.visitor-letter-page .visitor-newsletter-quiz a { color: #90402d; }
+.visitor-letter-page .visitor-newsletter-quiz-choice { padding: 12px 16px; border: 1px solid var(--visitor-line); border-radius: 8px; background: #fff; }
+.visitor-letter-page .visitor-newsletter-quiz-choice strong { display: block; }
+.visitor-letter-page .visitor-newsletter-quiz #newsletter-quiz-status:empty { min-height: 8px; }
+.visitor-letter-page .visitor-newsletter-quiz button { min-height: 44px; padding: 8px 24px; border: 0; border-radius: 8px; background: #a8402a; color: #fff; font: inherit; cursor: pointer; }
+.visitor-letter-page .visitor-newsletter-quiz button:disabled { opacity: .65; cursor: wait; }
+.visitor-letter-page .visitor-newsletter-quiz :focus-visible { outline: 3px solid var(--visitor-accent); outline-offset: 4px; }

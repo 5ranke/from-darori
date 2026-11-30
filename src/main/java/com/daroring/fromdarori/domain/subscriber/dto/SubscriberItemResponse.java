@@ -9,14 +9,16 @@ public record SubscriberItemResponse(
         UUID subscriberId,
         String name,
         String email,
-        OffsetDateTime createdAt
+        OffsetDateTime createdAt,
+        long newsletterQuizCorrectCount
 ) {
-    public static SubscriberItemResponse from(Subscriber subscriber) {
+    public static SubscriberItemResponse from(Subscriber subscriber, long newsletterQuizCorrectCount) {
         return new SubscriberItemResponse(
                 subscriber.getId(),
                 subscriber.getName(),
                 subscriber.getEmail(),
-                subscriber.getCreatedAt()
+                subscriber.getCreatedAt(),
+                newsletterQuizCorrectCount
         );
     }
 }
