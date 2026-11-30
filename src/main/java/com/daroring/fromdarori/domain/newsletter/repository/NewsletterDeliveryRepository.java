@@ -14,6 +14,19 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface NewsletterDeliveryRepository extends JpaRepository<NewsletterDelivery, UUID> {
 
+    @Query("""
+            select d.subscriber.id as subscriberId, count(d.id) as correctCount
+            from NewsletterDelivery d
+            where d.subscriber.id in :subscriberIds and d.quizCorrect = true
+            group by d.subscriber.id
+            """)
+    List<QuizCount> countCorrectQuizAnswers(List<UUID> subscriberIds);
+
+    interface QuizCount {
+        UUID getSubscriberId();
+        long getCorrectCount();
+    }
+
     @Modifying
     @Query(value = """
             insert into newsletter_delivery (newsletter_id, subscriber_id)

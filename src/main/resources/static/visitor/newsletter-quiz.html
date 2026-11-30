@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>뉴스레터 퀴즈 | From. 다로리</title>
+  <link rel="icon" href="../images/visitor/darori-envelope-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/visitor/visitor-common.css">
+  <link rel="stylesheet" href="../css/visitor/visitor-letter.css">
+  <script defer src="../js/visitor/visitor-newsletter-quiz.js"></script>
+</head>
+<body class="visitor-page visitor-letter-page">
+  <main class="visitor-container visitor-newsletter-quiz">
+    <section class="visitor-letter-quiz" aria-labelledby="newsletter-quiz-heading">
+      <h1 id="newsletter-quiz-heading">다로리 퀴즈</h1>
+      <form id="newsletter-quiz-form" method="post" hidden>
+        <p id="newsletter-quiz-issue"></p>
+        <p id="newsletter-quiz-question" class="visitor-letter-quiz-question"></p>
+        <p class="visitor-newsletter-quiz-choice">선택한 답 <strong id="newsletter-quiz-choice"></strong></p>
+        <p id="newsletter-quiz-hint">이 발행호의 첫 제출이 기록돼요.</p>
+        <button type="submit" id="newsletter-quiz-submit">정답 제출</button>
+      </form>
+      <p id="newsletter-quiz-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p>퀴즈에 참여하려면 JavaScript를 활성화해 주세요.</p></noscript>
+      <a href="../index.html">다로리 홈으로</a>
+    </section>
+  </main>
+</body>
+</html>

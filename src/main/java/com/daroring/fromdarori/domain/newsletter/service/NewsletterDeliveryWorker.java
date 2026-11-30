@@ -2,11 +2,11 @@ package com.daroring.fromdarori.domain.newsletter.service;
 
 import com.daroring.fromdarori.domain.newsletter.entity.NewsletterDeliveryStatus;
 import com.daroring.fromdarori.domain.newsletter.mail.NewsletterEmailRenderer;
-import com.daroring.fromdarori.domain.newsletter.mail.NewsletterEmailRenderer.DeliveryLinks;
 import com.daroring.fromdarori.domain.newsletter.mail.NewsletterMailContent;
 import com.daroring.fromdarori.domain.newsletter.mail.NewsletterMailDraftFactory;
 import com.daroring.fromdarori.domain.newsletter.mail.NewsletterMailSender;
 import com.daroring.fromdarori.domain.newsletter.mail.NewsletterMailSender.SendFailure;
+import com.daroring.fromdarori.domain.newsletter.mail.NewsletterQuizLinks;
 import com.daroring.fromdarori.domain.newsletter.repository.NewsletterDeliveryRepository;
 import com.daroring.fromdarori.domain.newsletter.repository.NewsletterRepository;
 import java.time.OffsetDateTime;
@@ -29,6 +29,7 @@ public class NewsletterDeliveryWorker {
     private final NewsletterRepository newsletters;
     private final NewsletterMailDraftFactory draftFactory;
     private final NewsletterEmailRenderer renderer;
+    private final NewsletterQuizLinks quizLinks;
     private final ObjectProvider<NewsletterMailSender> senders;
     private final TransactionTemplate transactions;
 
@@ -62,7 +63,7 @@ public class NewsletterDeliveryWorker {
             if (!delivery.startAttempt(now())) return null;
             try {
                 return new Attempt(delivery.getAttemptCount(), recipient,
-                        renderer.render(draftFactory.fromSnapshot(delivery.getNewsletter()), DeliveryLinks.none()));
+                        renderer.render(draftFactory.fromSnapshot(delivery.getNewsletter()), quizLinks.forDelivery(id)));
             } catch (RuntimeException exception) {
                 delivery.fail(delivery.getAttemptCount(), NewsletterDeliveryStatus.FAILED, "Email rendering failed", null);
                 log.warn("Could not render newsletter delivery {}", id);

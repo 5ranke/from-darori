@@ -42,7 +42,7 @@ window.DaroriAdmin = (() => {
     });
   }
   const footer = document.querySelector('[data-admin-footer]');
-  if (footer) footer.innerHTML = `<footer class="admin-footer"><div class="admin-container admin-footer-inner">${logo}<div class="admin-footer-info"><span>문의 | example@gmail.com</span><button type="button" class="admin-footer-action" data-admin-route="unsubscribe">구독해지</button></div></div></footer>`;
+  if (footer) footer.innerHTML = `<footer class="admin-footer"><div class="admin-container admin-footer-inner">${logo}<div class="admin-footer-info"><a class="admin-footer-contact" href="mailto:wjdtnwls0106@gmail.com">문의 | wjdtnwls0106@gmail.com</a><button type="button" class="admin-footer-action" data-admin-route="unsubscribe">구독해지</button></div></div></footer>`;
 
   // dialog는 브라우저의 기본 초점 관리, Esc 닫기, 배경 접근 차단을 사용합니다.
   const dialog = document.getElementById('admin-dialog');

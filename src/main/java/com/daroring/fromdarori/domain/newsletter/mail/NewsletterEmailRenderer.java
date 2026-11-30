@@ -231,13 +231,24 @@ public class NewsletterEmailRenderer {
                 + "background:#f7f7f8;border-radius:12px;\"><h2 style=\"margin:0;font-size:20px;\">🎁 다로리 퀴즈</h2>")
                 .append(paragraph(quiz.question(), "margin:10px 0;"));
         List<String> urls = links.quizOptionUrls();
+        if (urls.size() == 2) {
+            String instructions = "답을 고르면 제출 확인 화면이 열려요.";
+            html.append(paragraph(instructions, "margin:8px 0;color:#555;"));
+            appendText(text, instructions);
+        }
         for (int index = 0; index < 2; index++) {
             String label = (index + 1) + ". " + quiz.options().get(index);
             String url = urls.size() == 2 ? webUrl(urls.get(index)) : null;
             appendText(text, label + (url == null ? "" : " · " + url));
-            html.append(TABLE).append(" style=\"margin-top:8px;\"><tr><td style=\"padding:10px 14px;background:#ffffff;"
-                    + "border:1px solid #dedee2;\">")
-                    .append(url == null ? escape(label) : anchor(label, url)).append("</td></tr></table>");
+            html.append(TABLE).append(" style=\"margin-top:8px;\"><tr><td style=\"background:#fff;"
+                    + "border:1px solid #dedee2;border-radius:8px;\">");
+            if (url == null) {
+                html.append(paragraph(label, "margin:0;padding:10px 14px;"));
+            } else {
+                html.append("<a href=\"").append(escape(url)).append("\" style=\"display:block;padding:10px 14px;"
+                        + "color:#90402d;font-weight:bold;text-decoration:underline;\">").append(escape(label)).append("</a>");
+            }
+            html.append("</td></tr></table>");
         }
         return html.append("</td></tr></table>").toString();
     }

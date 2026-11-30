@@ -121,6 +121,12 @@ CREATE TABLE newsletter_delivery
     accepted_at         TIMESTAMPTZ,
     delivered_at        TIMESTAMPTZ,
     failure_reason      TEXT,
+    quiz_choice_index   INT CHECK (quiz_choice_index IN (0, 1)),
+    quiz_correct        BOOLEAN,
+    quiz_answered_at    TIMESTAMPTZ CHECK (
+        (quiz_answered_at IS NULL AND quiz_choice_index IS NULL AND quiz_correct IS NULL)
+        OR (quiz_answered_at IS NOT NULL AND quiz_choice_index IS NOT NULL AND quiz_correct IS NOT NULL)
+    ),
     created_at          TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (newsletter_id, subscriber_id)
