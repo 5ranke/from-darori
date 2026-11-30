@@ -6,10 +6,10 @@ import jakarta.validation.constraints.Size;
 
 public record AdminNoticeUpdateRequest(
         @Size(max = 80)
-        @Pattern(regexp = ".*\\S.*", message = "제목은 공백일 수 없습니다.")
+        @Pattern(regexp = "(?s).*\\S.*", message = "제목은 공백일 수 없습니다.")
         String title,
         NoticeCategory category,
-        @Pattern(regexp = ".*\\S.*", message = "본문은 공백일 수 없습니다.")
+        @Pattern(regexp = "(?s).*\\S.*", message = "본문은 공백일 수 없습니다.")
         String body,
         Boolean isPinned
 ) {

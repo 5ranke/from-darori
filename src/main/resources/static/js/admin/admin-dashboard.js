@@ -111,7 +111,7 @@
     listMessage('소식을 불러오는 중입니다.'); status.textContent = successMessage ? `${successMessage} 목록을 다시 조회하는 중입니다.` : '대시보드를 불러오는 중입니다.';
     try {
       const data = await window.DaroriAdminDashboardData.getDashboard();
-      uncertainDeletion = false; render(data); status.textContent = successMessage || '대시보드를 불러왔습니다.';
+      uncertainDeletion = false; render(data); status.textContent = successMessage || '';
     } catch (error) {
       listMessage('소식을 조회하지 못했습니다.');
       if (sessionExpired(error)) return;
