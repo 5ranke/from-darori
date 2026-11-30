@@ -22,15 +22,16 @@
         <button type="button" data-category="GUIDE" aria-pressed="false">안내</button>
         <button type="button" data-category="NEWS" aria-pressed="false">소식</button>
         <button type="button" data-category="PROGRAM" aria-pressed="false">프로그램</button>
-        <button type="button" data-category="CLOSED" aria-pressed="false">마감</button>
+        <button type="button" data-category="CLOSED" aria-pressed="false">휴무</button>
       </div>
       <form class="visitor-notices-search" role="search" aria-label="공지사항 검색">
-        <input type="search" name="query" aria-label="공지 제목" placeholder="검색어를 입력하세요.">
+        <input type="search" name="query" aria-label="공지 제목 또는 본문" placeholder="검색어를 입력하세요.">
         <button type="submit">검색</button>
       </form>
     </div>
     <p class="visitor-notices-status" role="status"></p>
     <ul class="visitor-notices-list" aria-label="공지사항 목록"></ul>
+    <button class="visitor-notices-more" type="button" hidden>더 보기</button>
   </main>
   <div data-visitor-footer></div>
 </body>

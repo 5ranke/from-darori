@@ -86,6 +86,18 @@
   border-top: 4px solid #ffccbe;
 }
 .visitor-notices-list:empty { display: none; }
+.visitor-notices-more,
+.visitor-notices-retry {
+  min-height: var(--visitor-control-height);
+  padding: 8px 16px;
+  border: 1px solid var(--visitor-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.visitor-notices-more:not([hidden]) { display: block; margin: 24px auto 0; }
+.visitor-notices-more:disabled { cursor: wait; }
+.visitor-notices-retry { margin-top: 12px; }
+.visitor-notice-details p:empty { display: none; }
 .visitor-notice {
   border-bottom: 1px solid var(--visitor-line);
 }
