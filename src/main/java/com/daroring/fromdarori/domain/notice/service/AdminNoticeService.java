@@ -2,6 +2,7 @@ package com.daroring.fromdarori.domain.notice.service;
 
 import com.daroring.fromdarori.domain.admin.repository.AdminUserRepository;
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeCreateRequest;
+import com.daroring.fromdarori.domain.notice.dto.AdminNoticeDeleteResponse;
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeResponse;
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeUpdateRequest;
 import com.daroring.fromdarori.domain.notice.entity.Notice;
@@ -47,5 +48,13 @@ public class AdminNoticeService {
         notice.update(request.title(), request.category(), request.body(), request.isPinned());
 
         return AdminNoticeResponse.from(notice);
+    }
+
+    @Transactional
+    public AdminNoticeDeleteResponse delete(UUID noticeId) {
+        Notice notice = adminNoticeRepository.findById(noticeId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOTICE4041", "공지사항을 찾을 수 없습니다."));
+        adminNoticeRepository.delete(notice);
+        return new AdminNoticeDeleteResponse(notice.getId());
     }
 }

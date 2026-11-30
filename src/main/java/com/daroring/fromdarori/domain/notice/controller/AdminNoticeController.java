@@ -1,6 +1,7 @@
 package com.daroring.fromdarori.domain.notice.controller;
 
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeCreateRequest;
+import com.daroring.fromdarori.domain.notice.dto.AdminNoticeDeleteResponse;
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeResponse;
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeUpdateRequest;
 import com.daroring.fromdarori.domain.notice.service.AdminNoticeService;
@@ -43,7 +44,7 @@ public class AdminNoticeController {
     }
 
     // 공지 수정·고정·고정 해제
-    // PATCH /api/v1/admin/notices/{noticeId}록
+    // PATCH /api/v1/admin/notices/{noticeId}
     @PatchMapping("/{noticeId}")
     public ResponseEntity<ApiResponse<AdminNoticeResponse>> update(
             @PathVariable String noticeId,
@@ -56,4 +57,11 @@ public class AdminNoticeController {
 
     // 공지 삭제
     // DELETE /api/v1/admin/notices/{noticeId}
+    @DeleteMapping("/{noticeId}")
+    public ResponseEntity<ApiResponse<AdminNoticeDeleteResponse>> delete(
+            @PathVariable String noticeId
+    ) {
+        AdminNoticeDeleteResponse response = adminNoticeService.delete(parseNoticeId(noticeId));
+        return ResponseEntity.ok(ApiResponse.success("공지사항 삭제에 성공했습니다.", response));
+    }
 }
