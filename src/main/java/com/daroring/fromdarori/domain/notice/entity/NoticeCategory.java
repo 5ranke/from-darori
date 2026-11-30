@@ -9,7 +9,7 @@ public enum NoticeCategory {
     GUIDE("안내"),
     NEWS("소식"),
     PROGRAM("프로그램"),
-    CLOSED("휴무");
+    CLOSED("마감");
 
     private final String categoryName;
 }
