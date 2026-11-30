@@ -45,6 +45,30 @@ jobs:
             -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" |
             jq -er '.value' > "$token_file"
+
+          python3 - "$token_file" <<'PYTHON'
+          import base64
+          import json
+          import sys
+          from pathlib import Path
+
+          claim_names = ("iss", "aud", "sub", "repository", "ref", "event_name")
+          try:
+              _, payload, _ = Path(sys.argv[1]).read_text(encoding="ascii").strip().split(".")
+              padded = payload + "=" * (-len(payload) % 4)
+              claims = json.loads(base64.b64decode(padded, altchars=b"-_", validate=True))
+              selected = {name: claims[name] for name in claim_names}
+              for name, value in selected.items():
+                  if isinstance(value, str):
+                      continue
+                  if name == "aud" and isinstance(value, list) and all(isinstance(item, str) for item in value):
+                      continue
+                  raise ValueError("Unexpected claim type")
+          except (OSError, KeyError, ValueError, TypeError):
+              sys.exit("Could not decode the expected GitHub OIDC claims.")
+          print(json.dumps(selected, ensure_ascii=True))
+          PYTHON
+
           credentials=$(aws sts assume-role-with-web-identity --no-sign-request \
             --role-arn "$AWS_ROLE_ARN" --role-session-name "from-darori-${GITHUB_RUN_ID}" \
             --web-identity-token "file://$token_file" --duration-seconds 3600 --query Credentials --output json)
