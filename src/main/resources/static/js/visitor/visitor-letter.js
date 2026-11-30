@@ -64,17 +64,10 @@
 
   function renderQuiz(data) {
     if (!data) return;
-    const fieldset = quiz.querySelector('fieldset');
-    fieldset.append(element('legend', '', `Q. ${data.question}`));
-    data.choices.forEach((choice, index) => {
-      const label = element('label');
-      const input = element('input');
-      input.type = 'radio';
-      input.name = 'letter-quiz-answer';
-      input.value = String(index);
-      label.append(input, choice);
-      fieldset.append(label);
-    });
+    quiz.querySelector('.visitor-letter-quiz-question').textContent = `Q. ${data.question}`;
+    quiz.querySelector('.visitor-letter-quiz-choices').replaceChildren(
+      ...data.choices.map(choice => element('li', '', choice))
+    );
     quiz.hidden = false;
   }
 
