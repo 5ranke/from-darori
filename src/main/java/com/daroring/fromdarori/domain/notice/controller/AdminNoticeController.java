@@ -2,7 +2,7 @@ package com.daroring.fromdarori.domain.notice.controller;
 
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeCreateRequest;
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeDeleteResponse;
-import com.daroring.fromdarori.domain.notice.dto.AdminNoticeResponse;
+import com.daroring.fromdarori.domain.notice.dto.NoticeResponse;
 import com.daroring.fromdarori.domain.notice.dto.AdminNoticeUpdateRequest;
 import com.daroring.fromdarori.domain.notice.service.AdminNoticeService;
 import com.daroring.fromdarori.domain.story.exception.ApiException;
@@ -34,11 +34,11 @@ public class AdminNoticeController {
     // 공지 등록
     // POST /api/v1/admin/notices
     @PostMapping
-    public ResponseEntity<ApiResponse<AdminNoticeResponse>> create(
+    public ResponseEntity<ApiResponse<NoticeResponse>> create(
             @RequestBody @Valid AdminNoticeCreateRequest request,
             @AuthenticationPrincipal Jwt jwt
             ) {
-        AdminNoticeResponse response = adminNoticeService.create(request, UUID.fromString(jwt.getSubject()));
+        NoticeResponse response = adminNoticeService.create(request, UUID.fromString(jwt.getSubject()));
         return ResponseEntity.status(201)
                 .body(ApiResponse.created("공지사항 등록에 성공했습니다.", response));
     }
@@ -46,11 +46,11 @@ public class AdminNoticeController {
     // 공지 수정·고정·고정 해제
     // PATCH /api/v1/admin/notices/{noticeId}
     @PatchMapping("/{noticeId}")
-    public ResponseEntity<ApiResponse<AdminNoticeResponse>> update(
+    public ResponseEntity<ApiResponse<NoticeResponse>> update(
             @PathVariable String noticeId,
             @RequestBody @Valid AdminNoticeUpdateRequest request
             ) {
-        AdminNoticeResponse response = adminNoticeService.update(request, parseNoticeId(noticeId));
+        NoticeResponse response = adminNoticeService.update(request, parseNoticeId(noticeId));
         return ResponseEntity.status(200)
                 .body(ApiResponse.success("공지사항 수정에 성공했습니다.", response));
     }

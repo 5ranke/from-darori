@@ -6,7 +6,7 @@ import com.daroring.fromdarori.domain.notice.entity.NoticeCategory;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-public record AdminNoticeResponse(
+public record NoticeResponse(
         UUID noticeId,
         String title,
         NoticeCategory category,
@@ -16,8 +16,8 @@ public record AdminNoticeResponse(
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt
 ) {
-    public static AdminNoticeResponse from(Notice notice) {
-        return new AdminNoticeResponse(
+    public static NoticeResponse from(Notice notice) {
+        return new NoticeResponse(
                 notice.getId(),
                 notice.getTitle(),
                 notice.getCategory(),
