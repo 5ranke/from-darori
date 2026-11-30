@@ -28,7 +28,7 @@ public class AdminNoticeService {
 
         Notice notice = adminNoticeRepository.save(Notice.create(
                 request.title(), request.category(),
-                request.body(),request.isPinned(),admin));
+                request.body(), request.isPinned(), admin));
 
         return NoticeResponse.from(notice);
     }
