@@ -56,4 +56,13 @@ public class Notice {
         notice.category = category;
         return notice;
     }
+
+    public void update(String title, NoticeCategory category,
+                       String body, Boolean isPinned) {
+        if (title != null) this.title = title;
+        if (category != null) this.category = category;
+        if (body != null) this.body = body;
+        if (isPinned != null) this.isPinned = isPinned;
+        this.updatedAt = OffsetDateTime.now();
+    }
 }
