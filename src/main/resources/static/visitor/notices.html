@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/visitor/visitor-common.css">
   <link rel="stylesheet" href="../css/visitor/visitor-notices.css">
   <script defer src="../js/visitor/visitor-common.js"></script>
+  <script defer src="../js/notice-api.js"></script>
   <script defer src="../js/visitor/visitor-notices.js"></script>
 </head>
 <body class="visitor-page" data-visitor-page="notices">
@@ -26,12 +27,14 @@
       </div>
       <form class="visitor-notices-search" role="search" aria-label="공지사항 검색">
         <input type="search" name="query" aria-label="공지 제목 또는 본문" placeholder="검색어를 입력하세요.">
+        <input type="search" name="query" aria-label="공지 검색어" placeholder="검색어를 입력하세요.">
         <button type="submit">검색</button>
       </form>
     </div>
     <p class="visitor-notices-status" role="status"></p>
     <ul class="visitor-notices-list" aria-label="공지사항 목록"></ul>
     <button class="visitor-notices-more" type="button" hidden>더 보기</button>
+    <button type="button" class="visitor-notices-more" hidden>더 보기</button>
   </main>
   <div data-visitor-footer></div>
 </body>

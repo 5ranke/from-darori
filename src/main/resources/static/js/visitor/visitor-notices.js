@@ -1,4 +1,8 @@
 (() => {
+  const api = window.DaroriNoticeApi;
+  const dates = new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul'
+  });
   const filters = [...document.querySelectorAll('.visitor-notices-filters button')];
   const form = document.querySelector('.visitor-notices-search');
   const list = document.querySelector('.visitor-notices-list');
@@ -13,6 +17,9 @@
     NOTICE4001: '공지사항 주소가 올바르지 않습니다.',
     NOTICE4041: '공지사항을 찾을 수 없습니다.'
   };
+  const more = document.querySelector('.visitor-notices-more');
+  let page = 0;
+  let revision = 0;
   let category = '';
   let query = '';
   let closeExpandedNotice;
@@ -70,6 +77,8 @@
     }
     label.append(document.createTextNode(notice.categoryName || notice.category));
     const date = node('time', '', notice.createdAt.slice(0, 10).replaceAll('-', '.'));
+    label.append(document.createTextNode(notice.categoryName));
+    const date = node('time', '', dates.format(new Date(notice.createdAt)));
     date.dateTime = notice.createdAt;
     row.append(label, node('span', 'visitor-notice-title', notice.title), date);
 
@@ -87,9 +96,11 @@
     let detailRequest;
     let loaded = false;
 
+    let detailRequest = 0;
     function collapse() {
       detailRequest?.abort();
       detailRequest = undefined;
+      detailRequest++;
       details.hidden = true;
       row.setAttribute('aria-expanded', 'false');
       closeExpandedNotice = undefined;
@@ -119,14 +130,23 @@
     }
 
     row.addEventListener('click', () => {
+    row.addEventListener('click', async () => {
       if (!details.hidden) {
         collapse();
         return;
       }
       closeExpandedNotice?.();
+      const request = ++detailRequest;
+      body.textContent = '공지를 불러오는 중입니다.';
       details.hidden = false;
       row.setAttribute('aria-expanded', 'true');
       closeExpandedNotice = collapse;
+      try {
+        const detail = await api.get(notice.noticeId);
+        if (request === detailRequest) body.textContent = detail.body;
+      } catch {
+        if (request === detailRequest) body.textContent = '공지를 불러오지 못했습니다. 접은 뒤 다시 열어 주세요.';
+      }
       loadDetail();
     });
     retry.addEventListener('click', () => {
@@ -178,6 +198,27 @@
         more.disabled = false;
       }
     }
+  async function renderList(nextPage = 0) {
+    const request = ++revision;
+    if (nextPage === 0) {
+      closeExpandedNotice?.();
+      list.replaceChildren();
+      more.hidden = true;
+    }
+    more.disabled = true;
+    status.textContent = '공지사항을 불러오는 중입니다.';
+    try {
+      const result = await api.list({ category, keyword: query, page: nextPage });
+      if (request !== revision) return;
+      page = result.page;
+      list.append(...result.notices.map(renderNotice));
+      more.hidden = !result.hasNext;
+      status.textContent = list.childElementCount ? '' : '조건에 맞는 공지사항이 없습니다.';
+    } catch {
+      if (request === revision) status.textContent = '공지사항을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    } finally {
+      if (request === revision) more.disabled = false;
+    }
   }
 
   for (const filter of filters) {
@@ -195,6 +236,8 @@
     query = keyword;
     loadList(true);
   });
+  more.addEventListener('click', () => renderList(page + 1));
+  renderList();
   more.addEventListener('click', () => loadList(false));
   loadList(true);
 })();

@@ -6,33 +6,23 @@
   const feedback = document.getElementById('home-subscription-feedback');
   if (!form || !email || !consent || !button || !feedback) return;
 
-  const consentError = '개인정보 수집 및 이용에 동의해 주세요.';
   const submitLabel = button.textContent;
   let emailTouched = false;
   let consentTouched = false;
   let submitting = false;
 
-  function validateEmail(value) {
-    const normalizedEmail = value.trim();
-    if (!normalizedEmail) return '이메일 주소를 입력해 주세요.';
-    if (normalizedEmail.length > 254) return '이메일 주소는 최대 254자까지 입력해 주세요.';
-    // 실제 입력란과 같은 HTML 이메일 형식 검사를 사용합니다. 대소문자는 변경하지 않습니다.
-    const checker = document.createElement('input');
-    checker.type = 'email';
-    checker.value = normalizedEmail;
-    if (!checker.checkValidity()) return '올바른 이메일 주소를 입력해 주세요.';
-    return '';
+  function isValidEmail() {
+    const value = email.value.trim();
+    return value.length > 0 && value.length <= 254 && !email.validity.typeMismatch;
   }
 
-  function updateValidation(message) {
+  function updateValidation(message = '') {
     if (submitting) return;
-    const error = validateEmail(email.value);
-    email.setAttribute('aria-invalid', String(emailTouched && Boolean(error)));
+    const validEmail = isValidEmail();
+    email.setAttribute('aria-invalid', String(emailTouched && !validEmail));
     consent.setAttribute('aria-invalid', String(consentTouched && !consent.checked));
-    button.disabled = Boolean(error) || !consent.checked;
-    const validation = emailTouched && error ? error
-      : (emailTouched || consentTouched) && !consent.checked ? consentError : '';
-    feedback.textContent = message ?? validation;
+    button.disabled = !validEmail || !consent.checked;
+    feedback.textContent = message;
   }
 
   form.addEventListener('submit', async event => {
@@ -40,10 +30,10 @@
     if (submitting) return;
 
     emailTouched = consentTouched = true;
-    const error = validateEmail(email.value);
-    if (error || !consent.checked) {
+    const validEmail = isValidEmail();
+    if (!validEmail || !consent.checked) {
       updateValidation();
-      (error ? email : consent).focus();
+      (validEmail ? consent : email).focus();
       return;
     }
 

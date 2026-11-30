@@ -85,7 +85,7 @@
       const merged = append ? [...items, ...result.users] : result.users;
       items = [...new Map(merged.map(item => [item.id, item])).values()];
       totalCount = result.totalCount; nextPage = result.page + 1; hasNext = result.hasNext;
-      render(); status(successMessage || '운영자 목록을 불러왔습니다.'); return true;
+      render(); status(successMessage || ''); return true;
     } catch (error) {
       if (handleSession(error)) return false;
       retryAction = () => load(append, successMessage);

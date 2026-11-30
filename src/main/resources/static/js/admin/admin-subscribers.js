@@ -1,4 +1,3 @@
-/* 구독자 폼·목록·삭제 팝업. 데이터 접근은 예시 저장소로 분리합니다. */
 (async () => {
   const authenticatedUser = await window.DaroriAdminAuthPage.ready;
   if (!authenticatedUser) return;
@@ -7,7 +6,7 @@
   const form = $('subscriber-form');
   const dialog = $('subscriber-delete-dialog');
   const pageSize = 4;
-  let visibleCount = pageSize;
+  let page = 0;
   let pendingDelete = null;
   let busy = false;
   const routes = window.DaroriAdmin.routes;
@@ -32,7 +31,7 @@
     try { await action(); }
     catch (error) {
       if (error.fields) { showErrors(error.fields); focusError(error.fields); }
-      else if (errorTarget) { errorTarget.textContent = error.message || '처리하지 못했습니다. 다시 시도해 주세요.'; errorTarget.hidden = false; }
+      else if (errorTarget && dialog.open) { errorTarget.textContent = error.message || '처리하지 못했습니다. 다시 시도해 주세요.'; errorTarget.hidden = false; }
       else status(error.message || '처리하지 못했습니다. 다시 시도해 주세요.');
     } finally { controls.forEach((node, index) => { node.disabled = disabled[index]; }); busy = false; }
   }
@@ -45,29 +44,36 @@
     dialog.returnValue = '';
     dialog.showModal(); $('subscriber-delete-cancel').focus();
   }
-  async function render() {
-    const items = await data.list();
-    // list()는 ACTIVE 목록을 반환하므로 인원수와 더 보기도 같은 목록으로 계산합니다.
-    $('subscriber-summary').textContent = `현재 구독자 ${items.length}명`;
-    const list = $('subscriber-list'); list.replaceChildren();
-    if (!items.length) {
+  async function render(nextPage = 0) {
+    const result = await data.list(nextPage, pageSize);
+    page = result.page;
+    const items = result.subscribers;
+    $('subscriber-summary').textContent = `현재 구독자 ${result.totalElements}명`;
+    const list = $('subscriber-list');
+    if (page === 0) list.replaceChildren();
+    if (page === 0 && !items.length) {
       const empty = document.createElement('li'); empty.className = 'subscriber-empty'; empty.textContent = '현재 구독 중인 구독자가 없습니다.'; list.append(empty);
     }
-    items.slice(0, visibleCount).forEach(item => {
+    items.forEach(item => {
       const row = document.createElement('li'); row.className = 'subscriber-row';
       const person = document.createElement('div'); person.className = 'subscriber-person';
       const email = document.createElement('p'); email.className = 'subscriber-email'; email.textContent = item.email;
       const meta = document.createElement('div'); meta.className = 'subscriber-person-meta';
       const name = document.createElement('span'); name.className = 'subscriber-name'; name.textContent = item.name || '이름 미입력';
-      const badge = document.createElement('span'); badge.className = `subscriber-state${item.status === 'UNSUBSCRIBED' ? ' subscriber-state--unsubscribed' : ''}`;
-      badge.textContent = item.status === 'ACTIVE' ? '구독 중' : '구독 해지';
-      meta.append(name, badge); person.append(email, meta);
+      const badge = document.createElement('span'); badge.className = 'subscriber-state'; badge.textContent = '구독 중';
+      meta.append(name, badge);
+      if (Number.isInteger(item.newsletterQuizCorrectCount)) {
+        const count = document.createElement('span');
+        count.textContent = `퀴즈 정답 ${item.newsletterQuizCorrectCount}회`;
+        meta.append(count);
+      }
+      person.append(email, meta);
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'admin-button admin-button--outline subscriber-remove'; remove.textContent = '삭제';
       remove.setAttribute('aria-label', `${item.email} 삭제 확인`); remove.addEventListener('click', () => openDelete(item));
       row.append(person, remove); list.append(row);
     });
-    const remaining = Math.max(0, items.length - visibleCount);
-    $('subscriber-more').hidden = remaining === 0;
+    const remaining = Math.max(0, result.totalElements - (page * pageSize + items.length));
+    $('subscriber-more').hidden = !result.hasNext;
     $('subscriber-more-label').textContent = `더 보기 (남은 ${remaining}명)`;
   }
   form.addEventListener('submit', event => {
@@ -78,20 +84,20 @@
     showErrors(errors);
     if (Object.keys(errors).length) { focusError(errors); return; }
     run(async () => {
-      await data.create(input); form.reset(); showErrors({}); visibleCount = pageSize; await render();
-      status('예시 구독자를 추가했습니다. 실제 서버에는 저장되지 않습니다.'); $('subscriber-list-heading').focus();
+      await data.create(input); form.reset(); showErrors({}); await render();
+      status('구독자를 추가했습니다.'); $('subscriber-list-heading').focus();
     });
   });
   $('subscriber-more').addEventListener('click', () => run(async () => {
-    const previousCount = visibleCount; visibleCount += pageSize; await render();
+    const previousCount = $('subscriber-list').childElementCount; await render(page + 1);
     $('subscriber-list').children[previousCount]?.querySelector('button')?.focus();
   }));
   $('subscriber-delete-confirm').addEventListener('click', () => {
     if (!pendingDelete) return;
-    const id = pendingDelete.id;
+    const id = pendingDelete.subscriberId;
     run(async () => {
-      await data.remove(id); await render(); dialog.close('deleted');
-      status('예시 목록에서 항목을 삭제했습니다. 구독 해지 처리는 하지 않았습니다.'); $('subscriber-list-heading').focus();
+      await data.remove(id); dialog.close('deleted');
+      status('구독을 해지했습니다.'); await render(); $('subscriber-list-heading').focus();
     }, $('subscriber-delete-error'));
   });
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });

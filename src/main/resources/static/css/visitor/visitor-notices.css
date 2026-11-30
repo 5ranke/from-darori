@@ -192,3 +192,14 @@ button.visitor-notice-close {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.visitor-notices button.visitor-notices-more {
+  display: block;
+  min-height: var(--visitor-control-height);
+  margin: 24px auto 0;
+  padding: 8px 18px;
+  border: 1px solid var(--visitor-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.visitor-notices button.visitor-notices-more[hidden] { display: none; }
