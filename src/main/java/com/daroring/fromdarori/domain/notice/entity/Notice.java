@@ -45,4 +45,15 @@ public class Notice {
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 20)
     private NoticeCategory category;
+
+    public static Notice create(String title, NoticeCategory category,
+                                String body, Boolean isPinned, AdminUser admin) {
+        Notice notice = new Notice();
+        notice.body = body;
+        notice.isPinned = isPinned;
+        notice.createdBy = admin;
+        notice.title = title;
+        notice.category = category;
+        return notice;
+    }
 }
