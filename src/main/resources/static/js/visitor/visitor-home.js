@@ -6,14 +6,11 @@
   const feedback = document.getElementById('home-subscription-feedback');
   if (!form || !email || !consent || !button || !feedback) return;
 
-  const enabled = form.dataset.subscriptionEnabled === 'true';
-  const pendingMessage = '구독 신청 기능 준비 중입니다. 입력한 정보는 전송·저장되지 않습니다.';
   const consentError = '개인정보 수집 및 이용에 동의해 주세요.';
   const submitLabel = button.textContent;
   let emailTouched = false;
   let consentTouched = false;
   let submitting = false;
-  if (enabled) button.removeAttribute('title');
 
   function validateEmail(value) {
     const normalizedEmail = value.trim();
@@ -32,16 +29,15 @@
     const error = validateEmail(email.value);
     email.setAttribute('aria-invalid', String(emailTouched && Boolean(error)));
     consent.setAttribute('aria-invalid', String(consentTouched && !consent.checked));
-    button.disabled = !enabled || Boolean(error) || !consent.checked;
+    button.disabled = Boolean(error) || !consent.checked;
     const validation = emailTouched && error ? error
       : (emailTouched || consentTouched) && !consent.checked ? consentError : '';
-    const status = message ?? validation;
-    feedback.textContent = enabled ? status : [status, pendingMessage].filter(Boolean).join(' ');
+    feedback.textContent = message ?? validation;
   }
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!enabled || submitting) return;
+    if (submitting) return;
 
     emailTouched = consentTouched = true;
     const error = validateEmail(email.value);
