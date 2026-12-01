@@ -6,6 +6,8 @@ import com.daroring.fromdarori.domain.notice.entity.NoticeCategory;
 import com.daroring.fromdarori.domain.notice.service.NoticeService;
 import com.daroring.fromdarori.domain.story.exception.ApiException;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+@Tag(name = "공지사항")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/notices")
@@ -53,6 +56,7 @@ public class NoticeController {
 
     // 공지 목록 조회
     // GET /api/v1/notices
+    @Operation(summary = "공지 목록 조회")
     @GetMapping
     public ResponseEntity<ApiResponse<NoticeInfoResponse>> getNotices(
             @RequestParam(required = false) String category,
@@ -77,6 +81,7 @@ public class NoticeController {
 
     // 공지 상세 조회
     // GET /api/v1/notices/{noticeId}
+    @Operation(summary = "공지 상세 조회")
     @GetMapping("/{noticeId}")
     public ResponseEntity<ApiResponse<NoticeResponse>> getNotice(
             @PathVariable String noticeId

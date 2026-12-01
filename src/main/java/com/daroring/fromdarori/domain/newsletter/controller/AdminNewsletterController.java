@@ -15,6 +15,8 @@ import com.daroring.fromdarori.domain.newsletter.service.NewsletterGenerationSer
 import com.daroring.fromdarori.domain.newsletter.service.NewsletterReservationService;
 import com.daroring.fromdarori.domain.newsletter.service.NewsletterSaveService;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+@Tag(name = "뉴스레터 제작·발행 예약")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/newsletters")
@@ -44,11 +47,13 @@ public class AdminNewsletterController {
     private final AdminNewsletterDetailService detailService;
     private final NewsletterReservationService reservationService;
 
+    @Operation(summary = "AI 초안·퀴즈 생성")
     @PostMapping("/generate")
     public ApiResponse<NewsletterGenerateResponse> generate(@RequestBody(required = false) NewsletterGenerateRequest request) {
         return ApiResponse.success("뉴스레터가 생성되었습니다.", generationService.generate(request));
     }
 
+    @Operation(summary = "뉴스레터 이메일 미리보기")
     @PostMapping("/preview")
     public ApiResponse<EmailPreview> preview(@RequestBody NewsletterMailDraft draft) {
         if (draft.title() == null || draft.title().isBlank()) {
@@ -60,6 +65,7 @@ public class AdminNewsletterController {
     public record EmailPreview(String html) {
     }
 
+    @Operation(summary = "뉴스레터 저장")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<NewsletterSaveResponse> save(
@@ -68,6 +74,7 @@ public class AdminNewsletterController {
         return ApiResponse.created("뉴스레터가 저장되었습니다.", saveService.save(request, UUID.fromString(principal.getSubject())));
     }
 
+    @Operation(summary = "저장된 뉴스레터 목록 조회")
     @GetMapping
     public ApiResponse<AdminNewsletterListResponse> list(
             @RequestParam(required = false) String status,
@@ -77,11 +84,13 @@ public class AdminNewsletterController {
         return ApiResponse.success("뉴스레터 목록을 조회했습니다.", listService.list(status, page, size));
     }
 
+    @Operation(summary = "저장된 뉴스레터 상세 조회")
     @GetMapping("/{newsletterId}")
     public ApiResponse<AdminNewsletterDetailResponse> getDetail(@PathVariable UUID newsletterId) {
         return ApiResponse.success("뉴스레터 상세 정보를 조회했습니다.", detailService.getDetail(newsletterId));
     }
 
+    @Operation(summary = "뉴스레터 저장 취소")
     @DeleteMapping("/{newsletterId}")
     public ApiResponse<NewsletterWithdrawal> withdraw(@PathVariable UUID newsletterId) {
         return ApiResponse.success("뉴스레터 저장이 취소되었습니다.", new NewsletterWithdrawal(saveService.withdraw(newsletterId)));
@@ -90,11 +99,13 @@ public class AdminNewsletterController {
     public record NewsletterWithdrawal(UUID newsletterId) {
     }
 
+    @Operation(summary = "선택한 뉴스레터 예약")
     @PatchMapping("/{newsletterId}/reservation")
     public ApiResponse<NewsletterReservationResponse> reserve(@PathVariable UUID newsletterId) {
         return ApiResponse.success("뉴스레터 발행이 예약되었습니다.", reservationService.reserve(newsletterId));
     }
 
+    @Operation(summary = "뉴스레터 예약 취소")
     @DeleteMapping("/{newsletterId}/reservation")
     public ApiResponse<NewsletterReservationResponse> cancelReservation(@PathVariable UUID newsletterId) {
         return ApiResponse.success("뉴스레터 발행 예약이 취소되었습니다.", reservationService.cancel(newsletterId));

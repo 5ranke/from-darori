@@ -5,6 +5,8 @@ import com.daroring.fromdarori.domain.story.dto.PublishedStoryDetailResponse;
 import com.daroring.fromdarori.domain.story.dto.PublishedStoryListResponse;
 import com.daroring.fromdarori.domain.story.service.PublishedStoryService;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+@Tag(name = "홈·지난 편지·수록 소식")
 @RestController
 @RequestMapping("/api/v1/published-stories")
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class PublishedStoryController {
 
     private final PublishedStoryService publishedStoryService;
 
+    @Operation(summary = "카테고리별 수록 소식 목록 조회")
     @GetMapping
     public ApiResponse<PublishedStoryListResponse> getList(
             @RequestParam(required = false) String categoryId,
@@ -39,6 +43,7 @@ public class PublishedStoryController {
                 publishedStoryService.getPublishedList(UUID.fromString(categoryId), query));
     }
 
+    @Operation(summary = "수록 소식 상세 조회")
     @GetMapping("/{publishedStoryId}")
     public ApiResponse<PublishedStoryDetailResponse> getDetail(@PathVariable String publishedStoryId) {
         if (!publishedStoryId.matches(UUID_FORMAT)) {

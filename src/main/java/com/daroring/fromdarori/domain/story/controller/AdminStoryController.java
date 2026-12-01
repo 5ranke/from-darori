@@ -6,6 +6,8 @@ import com.daroring.fromdarori.domain.story.service.AdminStoryService;
 import com.daroring.fromdarori.domain.story.entity.StoryPublicationStatus;
 import com.daroring.fromdarori.domain.story.entity.StorySourceType;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import java.util.UUID;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
+@Tag(name = "운영자 소식·사진")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/stories")
@@ -69,6 +72,7 @@ public class AdminStoryController {
 
     // 저장된 소식 목록 조회
     // GET /api/v1/admin/stories
+    @Operation(summary = "저장된 소식 목록 조회")
     @GetMapping
     public ResponseEntity<ApiResponse<StoryInfoResponse>> getStories(
             @RequestParam(required = false) String page,
@@ -95,6 +99,7 @@ public class AdminStoryController {
 
     // 소식 상세 조회
     // GET /api/v1/admin/stories/{storyId}
+    @Operation(summary = "소식 상세 조회")
     @GetMapping("/{storyId}")
     public ResponseEntity<ApiResponse<StoryIdInfoResponse>> getStory(@PathVariable String storyId) {
         StoryIdInfoResponse response = adminStoryService.getStory(parseStoryId(storyId));
@@ -103,6 +108,7 @@ public class AdminStoryController {
 
     // 소식 등록
     // POST /api/v1/admin/stories
+    @Operation(summary = "소식 등록")
     @PostMapping
     public ResponseEntity<ApiResponse<StoryCreateResponse>> create(
             @RequestBody @Valid StoryCreateRequest request,
@@ -115,6 +121,7 @@ public class AdminStoryController {
 
     // 소식 수정
     // PATCH /api/v1/admin/stories/{storyId}
+    @Operation(summary = "소식 수정")
     @PatchMapping("/{storyId}")
     public ResponseEntity<ApiResponse<StoryUpdateResponse>> update(
             @PathVariable String storyId,
@@ -126,6 +133,7 @@ public class AdminStoryController {
 
     // 소식 삭제
     // DELETE /api/v1/admin/stories/{storyId}
+    @Operation(summary = "소식 삭제")
     @DeleteMapping("/{storyId}")
     public ResponseEntity<ApiResponse<StoryDeleteResponse>> delete(
             @PathVariable String storyId

@@ -4,6 +4,8 @@ import com.daroring.fromdarori.domain.residentreport.dto.ResidentReportRequest;
 import com.daroring.fromdarori.domain.residentreport.dto.ResidentReportResponse;
 import com.daroring.fromdarori.domain.residentreport.service.ResidentReportService;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "주민 제보")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/resident-reports")
@@ -20,6 +23,7 @@ public class ResidentReportController {
 
     // 제보 접수
     // POST /api/v1/resident-reports
+    @Operation(summary = "제보 접수")
     @PostMapping
     public ResponseEntity<ApiResponse<ResidentReportResponse>> create(
             @RequestBody @Valid ResidentReportRequest request

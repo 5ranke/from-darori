@@ -8,6 +8,8 @@ import com.daroring.fromdarori.domain.residentreport.service.AdminResidentReport
 import com.daroring.fromdarori.domain.story.dto.StoryCreateRequest;
 import com.daroring.fromdarori.domain.story.exception.ApiException;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+@Tag(name = "주민 제보")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/resident-reports")
@@ -47,6 +50,7 @@ public class AdminResidentReportController {
 
     // 받은 제보 목록 조회
     // GET /api/v1/admin/resident-reports
+    @Operation(summary = "받은 제보 목록 조회")
     @GetMapping
     public ResponseEntity<ApiResponse<ReportInfoResponse>> getReports(
             @RequestParam(required = false) String page,
@@ -64,6 +68,7 @@ public class AdminResidentReportController {
 
     // 제보 상세 조회
     // GET /api/v1/admin/resident-reports/{reportId}
+    @Operation(summary = "제보 상세 조회")
     @GetMapping("/{reportId}")
     public ResponseEntity<ApiResponse<ReportIdInfoResponse>> getReport(
             @PathVariable String reportId,
@@ -75,6 +80,7 @@ public class AdminResidentReportController {
 
     // 제보를 소식으로 등록
     // POST /api/v1/admin/resident-reports/{reportId}/story
+    @Operation(summary = "제보를 소식으로 등록")
     @PostMapping("/{reportId}/story")
     public ResponseEntity<ApiResponse<ReportToStoryResponse>> createStory(
             @PathVariable String reportId,
@@ -88,6 +94,7 @@ public class AdminResidentReportController {
 
     // 제보 삭제
     // DELETE /api/v1/admin/resident-reports/{reportId}
+    @Operation(summary = "제보 삭제")
     @DeleteMapping("/{reportId}")
     public ResponseEntity<ApiResponse<ReportDeleteResponse>> delete(
             @PathVariable String reportId
