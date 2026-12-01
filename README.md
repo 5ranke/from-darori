@@ -11,7 +11,8 @@
 ## 🚀 Deployment
 
 - **Service URL**: https://from-darori.com
-- **Swagger API Docs**: -
+- **Swagger API Docs**: https://from-darori.com/swagger-ui/index.html
+- **OpenAPI JSON**: https://from-darori.com/v3/api-docs
 
 ## 🛠 Tech Stack
 
