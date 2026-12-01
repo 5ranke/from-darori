@@ -7,6 +7,8 @@ import com.daroring.fromdarori.domain.subscriber.dto.AdminSubscriberDeleteRespon
 import com.daroring.fromdarori.domain.subscriber.dto.SubscriberInfoResponse;
 import com.daroring.fromdarori.domain.subscriber.service.AdminSubscriberService;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+@Tag(name = "구독·구독자 관리")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/subscribers")
@@ -43,6 +46,7 @@ public class AdminSubscriberController {
 
     // 현재 구독자 목록 조회
     // GET /api/v1/admin/subscribers
+    @Operation(summary = "현재 구독자 목록 조회")
     @GetMapping
     public ResponseEntity<ApiResponse<SubscriberInfoResponse>> getSubscribers(
             @RequestParam(required = false) String page,
@@ -60,6 +64,7 @@ public class AdminSubscriberController {
 
     // 구독자 추가
     // POST /api/v1/admin/subscribers
+    @Operation(summary = "구독자 추가")
     @PostMapping
     public ResponseEntity<ApiResponse<AdminSubscriberCreateResponse>> create(
             @RequestBody @Valid AdminSubscriberCreateRequest request
@@ -71,6 +76,7 @@ public class AdminSubscriberController {
 
     // 구독자 삭제
     // DELETE /api/v1/admin/subscribers/{subscriberId}
+    @Operation(summary = "구독자 삭제")
     @DeleteMapping("/{subscriberId}")
     public ResponseEntity<ApiResponse<AdminSubscriberDeleteResponse>> delete(
             @PathVariable String subscriberId
