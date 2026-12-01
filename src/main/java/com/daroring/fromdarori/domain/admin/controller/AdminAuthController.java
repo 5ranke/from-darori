@@ -6,6 +6,8 @@ import com.daroring.fromdarori.domain.admin.dto.AdminRefreshResponse;
 import com.daroring.fromdarori.domain.admin.dto.AdminMeResponse;
 import com.daroring.fromdarori.domain.admin.service.AdminAuthService;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "운영자 계정·대시보드")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/auth")
@@ -30,6 +33,7 @@ public class AdminAuthController {
 
     // 운영자 로그인
     // POST /api/v1/admin/auth/login
+    @Operation(summary = "운영자 로그인")
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<AdminLoginResponse>> login(@Valid @RequestBody AdminLoginRequest request) {
         var result = adminAuthService.login(request);
@@ -41,6 +45,7 @@ public class AdminAuthController {
 
     // Access Token 재발급
     // POST /api/v1/admin/auth/refresh
+    @Operation(summary = "Access Token 재발급")
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<AdminRefreshResponse>> refresh(
             @CookieValue(name = "refreshToken", required = false) String refreshToken) {
@@ -53,6 +58,7 @@ public class AdminAuthController {
 
     // 로그인한 운영자 조회
     // GET /api/v1/admin/auth/me
+    @Operation(summary = "로그인한 운영자 조회")
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<AdminMeResponse>> me(@AuthenticationPrincipal Jwt jwt) {
         var response = adminAuthService.me(UUID.fromString(jwt.getSubject()));
@@ -63,6 +69,7 @@ public class AdminAuthController {
 
     // 운영자 로그아웃
     // POST /api/v1/admin/auth/logout
+    @Operation(summary = "운영자 로그아웃")
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(
             @CookieValue(name = "refreshToken", required = false) String refreshToken) {

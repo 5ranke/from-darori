@@ -7,6 +7,8 @@ import com.daroring.fromdarori.domain.notice.dto.AdminNoticeUpdateRequest;
 import com.daroring.fromdarori.domain.notice.service.AdminNoticeService;
 import com.daroring.fromdarori.domain.story.exception.ApiException;
 import com.daroring.fromdarori.global.response.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+@Tag(name = "공지사항")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/notices")
@@ -33,6 +36,7 @@ public class AdminNoticeController {
 
     // 공지 등록
     // POST /api/v1/admin/notices
+    @Operation(summary = "공지 등록")
     @PostMapping
     public ResponseEntity<ApiResponse<NoticeResponse>> create(
             @RequestBody @Valid AdminNoticeCreateRequest request,
@@ -45,6 +49,7 @@ public class AdminNoticeController {
 
     // 공지 수정·고정·고정 해제
     // PATCH /api/v1/admin/notices/{noticeId}
+    @Operation(summary = "공지 수정·고정·고정 해제")
     @PatchMapping("/{noticeId}")
     public ResponseEntity<ApiResponse<NoticeResponse>> update(
             @PathVariable String noticeId,
@@ -57,6 +62,7 @@ public class AdminNoticeController {
 
     // 공지 삭제
     // DELETE /api/v1/admin/notices/{noticeId}
+    @Operation(summary = "공지 삭제")
     @DeleteMapping("/{noticeId}")
     public ResponseEntity<ApiResponse<AdminNoticeDeleteResponse>> delete(
             @PathVariable String noticeId
