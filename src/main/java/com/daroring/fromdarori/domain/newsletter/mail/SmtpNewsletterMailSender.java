@@ -6,7 +6,6 @@ import java.util.UUID;
 import org.eclipse.angus.mail.smtp.SMTPAddressFailedException;
 import org.eclipse.angus.mail.smtp.SMTPSendFailedException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.MailAuthenticationException;
@@ -17,7 +16,6 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnProperty(name = "darori.newsletter.provider", havingValue = "profile", matchIfMissing = true)
 @Profile("newsletter-mailpit & !newsletter-ses")
 public class SmtpNewsletterMailSender implements NewsletterMailSender {
 
