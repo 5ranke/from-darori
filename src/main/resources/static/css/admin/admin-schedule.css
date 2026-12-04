@@ -82,3 +82,13 @@
 .admin-page #sc-preview-status:empty { display: none; }
 .admin-page #sc-preview-frame { display: block; width: 100%; height: min(720px, 75vh); border: 0; }
 .admin-page #sc-preview-frame[hidden] { display: none; }
+
+
+/* 예약하기 + 바로 보내기 버튼 나란히 */
+.admin-page .sc-actions { display: flex; gap: 8px; margin-top: 18px; }
+.admin-page .sc-actions .sc-submit { margin-top: 0; }
+.admin-page .sc-send-now {
+  padding: 9px 16px; border: 1px solid var(--sc-accent); border-radius: 8px;
+  background: #fff; color: var(--sc-accent); font-size: 13px; cursor: pointer;
+}
+.admin-page .sc-send-now:disabled { opacity: 0.6; cursor: wait; }
