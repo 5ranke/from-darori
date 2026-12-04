@@ -169,26 +169,107 @@
       photoGrid.insertBefore(wrap, addTile);
     });
   }
+  // ── PDF → 이미지 변환 (pdf.js는 PDF를 고를 때만 불러옴) ──
+  const PDFJS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build';
+  const MAX_PDF_PAGES = 10; // PDF는 앞 10쪽까지만
+  let pdfjsPromise = null;
 
-  // 사진 고르면 바로 서버에 업로드 → objectKey 기억
-  photoInput.addEventListener('change', () => {
+  function loadPdfJs() {
+    if (!pdfjsPromise) {
+      pdfjsPromise = import(`${PDFJS_BASE}/pdf.min.mjs`)
+        .then(pdfjs => {
+          pdfjs.GlobalWorkerOptions.workerSrc = `${PDFJS_BASE}/pdf.worker.min.mjs`;
+          return pdfjs;
+        })
+        .catch(error => {
+          pdfjsPromise = null; // 실패하면 다음에 다시 시도
+          throw error;
+        });
+    }
+    return pdfjsPromise;
+  }
+
+  const isPdf = file => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+
+  // PDF 한 개 → 페이지마다 JPG 파일로 바꾸기
+  async function pdfToImages(file) {
+    const pdfjs = await loadPdfJs();
+    const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    const totalPages = pdf.numPages;
+    const pageCount = Math.min(totalPages, MAX_PDF_PAGES);
+    const baseName = file.name.replace(/\.pdf$/i, '');
+    const images = [];
+
+    for (let n = 1; n <= pageCount; n++) {
+      const page = await pdf.getPage(n);
+      const original = page.getViewport({ scale: 1 });
+      const scale = Math.min(2, 1600 / original.width); // 가로 최대 1600px로 선명하게
+      const viewport = page.getViewport({ scale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; // 투명한 부분은 흰 배경으로
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+      images.push(new File([blob], `${baseName}-${n}.jpg`, { type: 'image/jpeg' }));
+      page.cleanup();
+    }
+    await pdf.destroy();
+    return { images, skipped: totalPages - pageCount };
+  }
+
+  // 사진 한 장 업로드 → objectKey 기억
+  async function uploadPhoto(file) {
+    const photo = { url: URL.createObjectURL(file), name: file.name, uploading: true };
+    photos.push(photo);
+    renderPhotos();
+    try {
+      const result = await api.uploadImage(file);
+      photo.objectKey = result.objectKey;
+      photo.uploading = false;
+    } catch (error) {
+      photos = photos.filter(p => p !== photo); // 실패한 사진은 빼기
+      handleError(error, '사진 업로드 실패');
+    }
+    renderPhotos();
+  }
+
+  // 사진·PDF 고르면: 사진은 바로 업로드, PDF는 이미지로 바꾼 뒤 업로드
+  photoInput.addEventListener('change', async () => {
     const files = [...photoInput.files];
-    photoInput.value = ''; // 같은 사진 다시 고를 수 있게
-    files.forEach(async file => {
-      const photo = { url: URL.createObjectURL(file), name: file.name, uploading: true };
-      photos.push(photo);
-      renderPhotos();
-      try {
-        const result = await api.uploadImage(file);
-        photo.objectKey = result.objectKey;
-        photo.uploading = false;
-      } catch (error) {
-        URL.revokeObjectURL(photo.url);
-        photos = photos.filter(p => p !== photo); // 실패한 사진은 빼기
-        handleError(error, '사진 업로드 실패');
+    photoInput.value = ''; // 같은 파일 다시 고를 수 있게
+    const tileText = addTile.querySelector('span');
+
+    for (const file of files) {
+      if (!isPdf(file)) {
+        uploadPhoto(file);
+        continue;
       }
-      renderPhotos();
-    });
+      tileText.textContent = 'PDF를 이미지로 바꾸는 중…';
+      saveBtn.disabled = true; // 변환 중엔 저장 막기
+      try {
+        const { images, skipped } = await pdfToImages(file);
+        images.forEach(uploadPhoto);
+        if (skipped > 0) {
+          DaroriAdmin.showDialog({
+            title: 'PDF 일부만 추가했어요',
+            description: `PDF는 앞 ${MAX_PDF_PAGES}쪽까지만 사진으로 추가돼요. (${skipped}쪽 제외)`
+          });
+        }
+      } catch {
+        DaroriAdmin.showDialog({
+          title: 'PDF 변환 실패',
+          description: 'PDF를 이미지로 바꾸지 못했어요. 파일이 손상되었거나 암호가 걸려 있는지 확인해 주세요.'
+        });
+      } finally {
+        tileText.textContent = '추가할 사진을 선택해주세요';
+        saveBtn.disabled = saving;
+      }
+    }
   });
 
   // × 버튼 → 사진 빼기
@@ -421,3 +502,4 @@
     if (account) init();
   });
 })();
+
