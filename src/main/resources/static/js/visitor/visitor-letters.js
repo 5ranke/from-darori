@@ -2,6 +2,7 @@
   // ── 설정 ──
   const LETTER_PAGE = 'letter.html';
   const PAGE_SIZE = 6;
+  const SERVER_SEARCH = false; // 백엔드 검색 API(keyword)가 생기면 true로 바꾸기 (본문까지 서버에서 검색)
   const PREVIEW = new URLSearchParams(window.location.search).get('preview') === 'sample';
 
   // 카테고리 code (서버가 code를 안 보내줄 때 이름으로 맞추기)
@@ -16,6 +17,7 @@
   let tabs = [];            // [{ id: 'ALL' 또는 categoryId, label }]
   let currentTab = 'ALL';
   let year = null;
+  let keyword = '';         // 검색어 (탭을 바꿔도 유지)
   let page = 0;
   let hasNext = false;
   let items = [];
@@ -25,6 +27,8 @@
   const $ = id => document.getElementById(id);
   const tabBox = $('vl-tabs');
   const yearSelect = $('vl-year');
+  const searchForm = $('vl-search');
+  const keywordInput = $('vl-keyword');
   const grid = $('vl-grid');
   const statusEl = $('vl-status');
   const moreBtn = $('vl-more');
@@ -42,6 +46,12 @@
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
+  }
+
+  // 화면에서 검색 (서버 검색 전까지 임시): 제목 + 소개/미리보기에서 찾기
+  function matchesKeyword(item) {
+    const text = `${item.title || ''} ${item.summary || ''} ${item.excerpt || ''}`.toLowerCase();
+    return text.includes(keyword.toLowerCase());
   }
 
   // 서버에서 데이터 받기 (로그인 필요 없는 API)
@@ -136,12 +146,16 @@
   }
 
   function render() {
-    grid.innerHTML = '';
-    items.forEach(item => grid.append(makeCard(item)));
+    // 서버 검색 전에는 화면에서 검색어로 거르기
+    const visible = SERVER_SEARCH || !keyword ? items : items.filter(matchesKeyword);
 
-    statusEl.hidden = items.length > 0;
-    if (!items.length) {
-      statusEl.textContent = currentTab === 'ALL' ? '아직 발행된 편지가 없어요.' : '이 분류에 실린 소식이 아직 없어요.';
+    grid.innerHTML = '';
+    visible.forEach(item => grid.append(makeCard(item)));
+
+    statusEl.hidden = visible.length > 0;
+    if (!visible.length) {
+      if (keyword) statusEl.textContent = `'${keyword}'에 맞는 편지가 없어요.`;
+      else statusEl.textContent = currentTab === 'ALL' ? '아직 발행된 편지가 없어요.' : '이 분류에 실린 소식이 아직 없어요.';
     }
 
     // 더 있으면 ∨(더 보기), 다 펼쳤으면 ∧(접기), 한 페이지뿐이면 숨김
@@ -165,9 +179,10 @@
     statusEl.textContent = '불러오는 중이에요…';
 
     const yearQuery = year ? `&year=${year}` : '';
+    const keywordQuery = SERVER_SEARCH && keyword ? `&keyword=${encodeURIComponent(keyword)}` : '';
     const path = currentTab === 'ALL'
-      ? `/api/v1/newletters?page=${page}&size=${PAGE_SIZE}${yearQuery}`
-      : `/api/v1/published-stories?categoryId=${encodeURIComponent(currentTab)}&page=${page}&size=${PAGE_SIZE}${yearQuery}`;
+      ? `/api/v1/newletters?page=${page}&size=${PAGE_SIZE}${yearQuery}${keywordQuery}`
+      : `/api/v1/published-stories?categoryId=${encodeURIComponent(currentTab)}&page=${page}&size=${PAGE_SIZE}${yearQuery}${keywordQuery}`;
 
     try {
       const result = await getJson(path);
@@ -237,12 +252,28 @@
     if (!btn || btn.dataset.id === currentTab) return;
     currentTab = btn.dataset.id;
     renderTabs();
-    loadList();
+    loadList(); // 검색어는 그대로 유지한 채 새 탭에서 다시 찾기
   });
 
   yearSelect.addEventListener('change', () => {
     year = Number(yearSelect.value);
     loadList();
+  });
+
+  // 검색 (버튼 또는 Enter)
+  searchForm.addEventListener('submit', e => {
+    e.preventDefault();
+    keyword = keywordInput.value.trim();
+    if (SERVER_SEARCH) loadList();
+    else render();
+  });
+
+  // 검색창의 × 로 지우면 전체 목록으로
+  keywordInput.addEventListener('search', () => {
+    if (keywordInput.value.trim()) return;
+    keyword = '';
+    if (SERVER_SEARCH) loadList();
+    else render();
   });
 
   moreBtn.addEventListener('click', () => {
@@ -287,12 +318,13 @@
     }
     if (path.startsWith('/api/v1/newletters/years')) return { years: [2026, 2025] };
     if (path.startsWith('/api/v1/newletters')) {
+      const topics = ['김장', '감나무', '마을 사진', '사진 교실', '장터', '첫 편지'];
       return {
         hasNext: false,
         items: [11, 10, 9, 8, 7, 6].map((m, i) => ({
           newsletterId: `n${m}`, issueYear: 2026, issueMonth: m,
           title: `2026년 ${m}월, 다로리에서 보내는 편지`,
-          summary: '마을의 안부와 새로운 참여 기회, 제철 소식을 한 통에 담았습니다.',
+          summary: `${topics[i]} 이야기와 새로운 참여 기회, 제철 소식을 한 통에 담았습니다.`,
           isLatest: i === 0
         }))
       };
