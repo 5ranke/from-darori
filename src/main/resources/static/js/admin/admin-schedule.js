@@ -14,6 +14,7 @@
   const listStatus = $('sc-list-status');
   const submitBtn = $('sc-submit');
   const saveCycleBtn = $('sc-save-cycle');
+  const sendNowBtn = $('sc-send-now');
   const previewDialog = $('sc-preview-dialog');
   const previewStatus = $('sc-preview-status');
   const previewFrame = $('sc-preview-frame');
@@ -318,7 +319,50 @@
       onConfirm: () => cancelReservation(letter)
     });
   });
+  // ⑥ 바로 보내기
+  //    API가 생기면 admin-schedule-api.js에 sendNow만 추가하면 자동으로 연결돼요
+  async function sendNow(letter) {
+    if (typeof api.sendNow !== 'function') {
+      DaroriAdmin.showDialog({
+        title: '준비 중',
+        description: '바로 보내기 기능은 곧 연결될 예정이에요. 지금은 예약하기를 이용해 주세요.'
+      });
+      return;
+    }
+    busy = true;
+    sendNowBtn.disabled = true;
+    submitBtn.disabled = true;
+    try {
+      await api.sendNow(letter.newsletterId);
+      await loadLetters();
+      DaroriAdmin.showDialog({ title: '발송 시작', description: `'${letter.title}'을(를) 구독자에게 보내기 시작했어요.` });
+    } catch (error) {
+      handleError(error, '바로 보내기 실패');
+    } finally {
+      busy = false;
+      sendNowBtn.disabled = false;
+      submitBtn.disabled = false;
+    }
+  }
 
+  sendNowBtn.addEventListener('click', () => {
+    if (busy) return;
+    const checked = listEl.querySelector('input:checked');
+    if (!checked) {
+      DaroriAdmin.showDialog({ title: '뉴스레터 선택', description: '보낼 뉴스레터를 하나 선택해 주세요.' });
+      return;
+    }
+    const letter = letters.find(l => l.newsletterId === checked.value);
+
+    // 메일은 보내면 되돌릴 수 없어서 꼭 한 번 더 확인
+    DaroriAdmin.showDialog({
+      title: '지금 바로 보낼까요?',
+      description: `'${letter.title}'을(를) 구독자 전원에게 지금 바로 발송해요. 보낸 뒤에는 취소할 수 없어요.`,
+      confirmLabel: '바로 보내기',
+      onConfirm: () => sendNow(letter)
+    });
+  });
+  
   // ── 시작: 로그인 확인이 끝난 뒤 ──
   window.DaroriAdminAuthPage.ready.then(account => {
     if (account) Promise.all([loadSchedule(), loadLetters()]);
