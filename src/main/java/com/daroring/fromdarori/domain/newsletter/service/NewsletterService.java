@@ -36,7 +36,7 @@ public class NewsletterService {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public NewsletterListResponse getPublishedList(Integer year, int page, int size) {
+    public NewsletterListResponse getPublishedList(Integer year, String keyword, int page, int size) {
         var latest = findLatestPublished();
         if (latest.isEmpty()) {
             return new NewsletterListResponse(year, page, size, false, List.of());
@@ -47,10 +47,18 @@ public class NewsletterService {
                 ? latestNewsletter.getPublishedAt().atZoneSameInstant(Newsletter.ISSUE_ZONE).getYear()
                 : year;
         var start = Year.of(selectedYear).atDay(1);
-        var newsletters = newsletterRepository.findPublishedInRange(
+        String normalizedKeyword = (keyword == null || keyword.isBlank())
+                ? null
+                : keyword.trim();
+        var newsletters = (normalizedKeyword == null)
+                ? newsletterRepository.findPublishedInRange(
                 start.atStartOfDay(Newsletter.ISSUE_ZONE).toOffsetDateTime(),
                 start.plusYears(1).atStartOfDay(Newsletter.ISSUE_ZONE).toOffsetDateTime(),
-                size + 1, (long) page * size);
+                size + 1, (long) page * size)
+                : newsletterRepository.findPublishedByKeyword(
+                start.atStartOfDay(Newsletter.ISSUE_ZONE).toOffsetDateTime(),
+                start.plusYears(1).atStartOfDay(Newsletter.ISSUE_ZONE).toOffsetDateTime(),
+                normalizedKeyword, size + 1, (long) page * size);
         List<Item> items = newsletters.stream()
                 .limit(size)
                 .map(newsletter -> {

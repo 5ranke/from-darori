@@ -36,12 +36,13 @@ public class NewsletterController {
     @GetMapping
     public ApiResponse<NewsletterListResponse> getList(
             @RequestParam(required = false) String year,
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String size
     ) {
         PublishedListQuery query = PublishedListQuery.parse(year, page, size);
         return ApiResponse.success("발행호 목록 조회에 성공했습니다.",
-                newsletterService.getPublishedList(query.year(), query.page(), query.size()));
+                newsletterService.getPublishedList(query.year(), keyword, query.page(), query.size()));
     }
 
     @Operation(summary = "발행호 상세 조회")
