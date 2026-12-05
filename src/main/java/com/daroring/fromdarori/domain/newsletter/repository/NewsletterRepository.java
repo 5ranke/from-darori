@@ -87,4 +87,15 @@ public interface NewsletterRepository extends JpaRepository<Newsletter, UUID> {
             order by issue_year desc
             """, nativeQuery = true)
     List<Integer> findPublishedIssueYears(String issueZone);
+
+    @Query(value = """
+            select n.*
+            from newsletter n
+            where n.status = 'PUBLISHED' and n.published_at >= :start and n.published_at < :end
+                and (lower(n.title) LIKE lower(concat('%', :keyword, '%'))
+                    or lower(n.summary) LIKE lower(concat('%', :keyword, '%')))
+            order by n.published_at desc, n.id desc
+            limit :limit offset :offset
+            """, nativeQuery = true)
+    List<Newsletter> findPublishedByKeyword(OffsetDateTime start, OffsetDateTime end, String keyword, int limit, long offset);
 }
