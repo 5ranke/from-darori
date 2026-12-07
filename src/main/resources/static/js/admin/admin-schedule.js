@@ -320,7 +320,7 @@
     });
   });
   // ⑥ 바로 보내기
-기  async function sendNow(letter) {
+  async function sendNow(letter) {
     busy = true;
     sendNowBtn.disabled = true;
     submitBtn.disabled = true;
