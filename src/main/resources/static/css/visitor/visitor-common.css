@@ -10,6 +10,7 @@
   --visitor-reading-size: clamp(17px, 1.4vw, 20px);
   --visitor-meta-size: 14px;
   --visitor-control-height: 44px;
+  --visitor-search-width: 42.4%;
   margin: 0;
   min-height: 100vh;
   display: flex;
@@ -70,6 +71,40 @@
 .visitor-page .visitor-contact:hover { text-decoration: underline; }
 .visitor-page .visitor-status { margin: 0; padding-block: 8px; font-size: 14px; color: #737379; }
 .visitor-page .visitor-status:empty { display: none; }
+.visitor-page .visitor-search {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.visitor-page .visitor-search input,
+.visitor-page .visitor-search button {
+  min-height: var(--visitor-control-height);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 14%);
+  font: inherit;
+  font-size: var(--visitor-body-size);
+}
+.visitor-page .visitor-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  background: #fff;
+  color: inherit;
+}
+.visitor-page .visitor-search button {
+  flex: none;
+  padding-inline: 16px;
+  border: 0;
+  background: var(--visitor-accent);
+  color: #fff;
+  cursor: pointer;
+}
+.visitor-page .visitor-search :focus-visible {
+  outline: 3px solid var(--visitor-accent);
+  outline-offset: 3px;
+}
 /* 개발용 확인 화면에만 적용. 실제 홈 본문 스타일이 아닙니다. */
 .visitor-page .visitor-preview { flex: 1; padding-block: 64px; }
 .visitor-page .visitor-preview h1 { font-size: 20px; margin: 0 0 12px; }

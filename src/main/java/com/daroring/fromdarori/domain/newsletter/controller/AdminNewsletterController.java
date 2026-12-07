@@ -7,10 +7,12 @@ import com.daroring.fromdarori.domain.newsletter.dto.NewsletterGenerateResponse;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterReservationResponse;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterSaveRequest;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterSaveResponse;
+import com.daroring.fromdarori.domain.newsletter.entity.NewsletterStatus;
 import com.daroring.fromdarori.domain.newsletter.mail.NewsletterEmailRenderer;
 import com.daroring.fromdarori.domain.newsletter.mail.NewsletterMailDraft;
 import com.daroring.fromdarori.domain.newsletter.service.AdminNewsletterDetailService;
 import com.daroring.fromdarori.domain.newsletter.service.AdminNewsletterListService;
+import com.daroring.fromdarori.domain.newsletter.service.NewsletterDispatchPreparationService;
 import com.daroring.fromdarori.domain.newsletter.service.NewsletterGenerationService;
 import com.daroring.fromdarori.domain.newsletter.service.NewsletterReservationService;
 import com.daroring.fromdarori.domain.newsletter.service.NewsletterSaveService;
@@ -46,6 +48,7 @@ public class AdminNewsletterController {
     private final AdminNewsletterListService listService;
     private final AdminNewsletterDetailService detailService;
     private final NewsletterReservationService reservationService;
+    private final NewsletterDispatchPreparationService dispatchPreparationService;
 
     @Operation(summary = "AI 초안·퀴즈 생성")
     @PostMapping("/generate")
@@ -97,6 +100,17 @@ public class AdminNewsletterController {
     }
 
     public record NewsletterWithdrawal(UUID newsletterId) {
+    }
+
+    @Operation(summary = "선택한 뉴스레터 바로 보내기")
+    @PostMapping("/{newsletterId}/send-now")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ApiResponse<NewsletterDispatch> sendNow(@PathVariable UUID newsletterId) {
+        NewsletterStatus status = dispatchPreparationService.sendNow(newsletterId);
+        return ApiResponse.success("뉴스레터 발송 요청이 접수되었습니다.", new NewsletterDispatch(newsletterId, status));
+    }
+
+    public record NewsletterDispatch(UUID newsletterId, NewsletterStatus status) {
     }
 
     @Operation(summary = "선택한 뉴스레터 예약")

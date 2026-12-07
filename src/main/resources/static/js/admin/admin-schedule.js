@@ -320,22 +320,14 @@
     });
   });
   // ⑥ 바로 보내기
-  //    API가 생기면 admin-schedule-api.js에 sendNow만 추가하면 자동으로 연결돼요
-  async function sendNow(letter) {
-    if (typeof api.sendNow !== 'function') {
-      DaroriAdmin.showDialog({
-        title: '준비 중',
-        description: '바로 보내기 기능은 곧 연결될 예정이에요. 지금은 예약하기를 이용해 주세요.'
-      });
-      return;
-    }
+기  async function sendNow(letter) {
     busy = true;
     sendNowBtn.disabled = true;
     submitBtn.disabled = true;
     try {
       await api.sendNow(letter.newsletterId);
       await loadLetters();
-      DaroriAdmin.showDialog({ title: '발송 시작', description: `'${letter.title}'을(를) 구독자에게 보내기 시작했어요.` });
+      DaroriAdmin.showDialog({ title: '발송 요청 접수', description: `'${letter.title}' 발송 요청을 접수했어요.` });
     } catch (error) {
       handleError(error, '바로 보내기 실패');
     } finally {
