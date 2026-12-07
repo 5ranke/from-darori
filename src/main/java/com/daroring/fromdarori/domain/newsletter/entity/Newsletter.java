@@ -90,4 +90,12 @@ public class Newsletter {
         status = NewsletterStatus.SENDING;
         return true;
     }
+
+    public boolean startSendingNow() {
+        if (status != NewsletterStatus.SAVED) {
+            return false;
+        }
+        status = NewsletterStatus.SENDING;
+        return true;
+    }
 }

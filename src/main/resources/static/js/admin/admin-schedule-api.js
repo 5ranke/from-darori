@@ -19,6 +19,7 @@ window.ScheduleApi = (() => {
   const reserve = id => auth.request(reservationPath(id), { method: 'PATCH' });
   const withdrawNewsletter = id => auth.request(`/api/v1/admin/newsletters/${encodeURIComponent(id)}`, { method: 'DELETE' });
   const cancelReservation = id => auth.request(reservationPath(id), { method: 'DELETE' });
+  const sendNow = id => auth.request(`/api/v1/admin/newsletters/${encodeURIComponent(id)}/send-now`, { method: 'POST' });
 
-  return { getNewsletters, getNewsletter, previewNewsletter, getSchedule, saveSchedule, reserve, cancelReservation, withdrawNewsletter };
+  return { getNewsletters, getNewsletter, previewNewsletter, getSchedule, saveSchedule, reserve, cancelReservation, withdrawNewsletter, sendNow };
 })();

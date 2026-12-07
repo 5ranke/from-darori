@@ -9,7 +9,7 @@
 
 /* 탭 + 연도 */
 .visitor-page .vl-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: clamp(24px, 3vw, 56px); }
-.visitor-page .vl-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.visitor-page .vl-tabs { display: flex; flex: 1; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .visitor-page .vl-tab {
   min-height: var(--visitor-control-height);
   padding: 8px 16px; border: 1px solid var(--vl-line); border-radius: 999px;
@@ -73,3 +73,18 @@
 @media (max-width: 1100px) { .visitor-page .vl-card { padding: 24px; } }
 @media (max-width: 960px) { .visitor-page .vl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .visitor-page .vl-grid { grid-template-columns: 1fr; } }
+
+
+.visitor-page .vl-tools {
+  display: flex;
+  flex: 0 0 var(--visitor-search-width);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.visitor-page .vl-search { flex: 1; }
+.visitor-page .vl-year { flex: none; }
+@media (max-width: 850px) {
+  .visitor-page .vl-toolbar { align-items: stretch; flex-direction: column; }
+  .visitor-page .vl-tools { flex-basis: auto; }
+}

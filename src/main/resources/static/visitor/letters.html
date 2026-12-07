@@ -19,10 +19,16 @@
     <h1 class="vl-title">지난 편지</h1>
     <p class="vl-desc">발행된 모든 뉴스레터를 최신순으로 모았습니다.</p>
 
-    <!-- 탭 + 연도 선택 -->
+    <!-- 탭 + 검색 + 연도 선택 -->
     <div class="vl-toolbar">
       <div class="vl-tabs" id="vl-tabs" role="group" aria-label="편지 분류"></div>
-      <select id="vl-year" class="vl-year" aria-label="발행 연도" hidden></select>
+      <div class="vl-tools">
+        <form class="vl-search visitor-search" id="vl-search" role="search">
+          <input type="search" id="vl-keyword" maxlength="50" placeholder="검색어를 입력하세요." aria-label="편지 검색">
+          <button type="submit">검색</button>
+        </form>
+        <select id="vl-year" class="vl-year" aria-label="발행 연도" hidden></select>
+      </div>
     </div>
 
     <p class="vl-status" id="vl-status" role="status">불러오는 중이에요…</p>
