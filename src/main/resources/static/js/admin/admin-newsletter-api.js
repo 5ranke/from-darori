@@ -5,7 +5,7 @@ window.NewsletterApi = (() => {
   // 소식 후보 목록
   const getStories = (page = 0, size = 30) => auth.request(`/api/v1/admin/stories?page=${page}&size=${size}&publicationStatus=AVAILABLE`);
 
-  // AI 초안·퀴즈 생성 (오래 걸릴 수 있어서 60초까지 기다림)
+  // AI 초안·퀴즈 생성은 최대 135초까지 기다림
   const generate = body => auth.request('/api/v1/admin/newsletters/generate', { method: 'POST', body, timeoutMs: 135000 });
 
   // 발행 내역에 저장

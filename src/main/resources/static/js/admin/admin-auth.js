@@ -33,7 +33,12 @@ window.DaroriAdminAuth = (() => {
       }
       let data;
       try { data = await response.json(); }
-      catch { throw new AuthError('server', '서버 응답 형식을 확인할 수 없습니다.', response.status); }
+      catch {
+        if (response.status === 504) {
+          throw new AuthError('server', '게이트웨이에서 서버 응답 대기 시간이 초과되었습니다. (HTTP 504)', response.status);
+        }
+        throw new AuthError('server', '서버 응답 형식을 확인할 수 없습니다.', response.status);
+      }
       if (!data || typeof data !== 'object' || typeof data.isSuccess !== 'boolean') {
         throw new AuthError('server', '서버 응답 형식을 확인할 수 없습니다.', response.status);
       }
