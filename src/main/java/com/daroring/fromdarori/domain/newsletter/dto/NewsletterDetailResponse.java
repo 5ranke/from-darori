@@ -10,7 +10,18 @@ public record NewsletterDetailResponse(
         UUID newsletterId, int issueYear, int issueMonth, String title, String summary, boolean isLatest,
         List<Section> sections, Quiz quiz
 ) {
-    public record Section(String title, List<PublishedStoryContent> stories) {
+    public record Section(String title, List<Story> stories) {
+    }
+
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record Story(
+            UUID publishedStoryId, String title, String body, String actionUrl, String applicationDeadline,
+            List<PublishedStoryContent.Image> images
+    ) {
+        public static Story from(UUID publishedStoryId, PublishedStoryContent content) {
+            return new Story(publishedStoryId, content.title(), content.body(), content.actionUrl(),
+                    content.applicationDeadline(), content.images());
+        }
     }
 
     public record Quiz(String question, List<String> choices) {
