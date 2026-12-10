@@ -34,13 +34,15 @@
 
   function renderStory(story) {
     const article = element('article', 'visitor-letter-story');
-    article.append(element('h3', '', story.title), element('p', 'visitor-letter-body', story.body));
+    const body = element('p', 'visitor-letter-body', story.body);
+    article.append(element('h3', '', story.title), body);
     if (story.applicationDeadline) {
       article.append(element('p', '', `모집 마감일 ${story.applicationDeadline}`));
     }
     const actionUrl = webUrl(story.actionUrl);
+    let link;
     if (actionUrl) {
-      const link = element('a', 'visitor-letter-action', '관련 링크 보기');
+      link = element('a', 'visitor-letter-action', '관련 링크 보기');
       link.href = actionUrl;
       article.append(link);
     }
@@ -59,6 +61,7 @@
       photos.append(photo);
     }
     if (photos.childElementCount) article.append(photos);
+    window.DaroriStoryAnalytics?.trackBody(body, link, story.publishedStoryId, 'NEWSLETTER');
     return article;
   }
 
