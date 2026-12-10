@@ -138,7 +138,10 @@
     }
   }
 
+  let stopStoryAnalytics;
+
   function renderStory(button, story) {
+    stopStoryAnalytics?.();
     const issue = issueText(story);
     document.getElementById('home-story-category').textContent = categoryLabel(story.categoryName);
     document.getElementById('home-story-date').textContent = issue;
@@ -174,12 +177,18 @@
     opener = button;
     dialog.showModal();
     dialog.scrollTop = 0;
+    stopStoryAnalytics = window.DaroriStoryAnalytics?.trackBody(
+      document.getElementById('home-story-body'), action.hidden ? null : action, story.publishedStoryId, 'STORY_DETAIL'
+    );
     document.body.classList.add('visitor-home--modal-open');
     closeButton.focus();
   }
 
   closeButton.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    stopStoryAnalytics?.();
+    stopStoryAnalytics = undefined;
     document.body.classList.remove('visitor-home--modal-open');
     opener?.focus();
   });
@@ -207,6 +216,7 @@
       button.dataset.homeStory = story.publishedStoryId;
       button.addEventListener('click', () => openStory(button, story.publishedStoryId));
       newsGrid.append(card);
+      window.DaroriStoryAnalytics?.trackCard(card, button, story.publishedStoryId, 'HOME');
     }
     newsGrid.closest('section').hidden = featuredStories.length === 0;
 

@@ -23,6 +23,9 @@
   let items = [];
   let loading = false;
   let listRequestId = 0;
+  let storyRequestId = 0;
+  let stopStoryAnalytics;
+  const stopCardAnalytics = [];
 
   const $ = id => document.getElementById(id);
   const tabBox = $('vl-tabs');
@@ -141,15 +144,22 @@
       btn.type = 'button';
       btn.dataset.storyId = item.publishedStoryId;
       card.append(btn);
+      const stop = window.DaroriStoryAnalytics?.trackCard(card, btn, item.publishedStoryId, 'CATEGORY_LIST');
+      if (stop) stopCardAnalytics.push(stop);
     }
     return card;
+  }
+
+  function clearCards() {
+    for (const stop of stopCardAnalytics.splice(0)) stop();
+    grid.replaceChildren();
   }
 
   function render() {
     // 서버 검색 전에는 화면에서 검색어로 거르기
     const visible = SERVER_SEARCH || !keyword ? items : items.filter(matchesKeyword);
 
-    grid.innerHTML = '';
+    clearCards();
     visible.forEach(item => grid.append(makeCard(item)));
 
     statusEl.hidden = visible.length > 0;
@@ -173,7 +183,7 @@
     moreBtn.disabled = true;
     if (reset) {
       page = 0;
-      grid.innerHTML = '';
+      clearCards();
     }
     statusEl.hidden = false;
     statusEl.textContent = '불러오는 중이에요…';
@@ -204,8 +214,11 @@
 
   // ── ④ 자세히 보기 팝업 ──
   async function openStory(id) {
+    const requestId = ++storyRequestId;
     try {
       const story = await getJson(`/api/v1/published-stories/${encodeURIComponent(id)}`);
+      if (requestId !== storyRequestId) return;
+      stopStoryAnalytics?.();
       const issue = issueText(story.issueYear, story.issueMonth);
 
       $('vl-d-badge').textContent = withEmoji(story.categoryName);
@@ -240,6 +253,9 @@
       go.href = letterUrl(story.newsletterId);
       dialog.showModal();
       dialog.scrollTop = 0;
+      stopStoryAnalytics = window.DaroriStoryAnalytics?.trackBody(
+        $('vl-d-body'), action.hidden ? null : action, story.publishedStoryId, 'STORY_DETAIL'
+      );
     } catch (error) {
       statusEl.hidden = false;
       statusEl.textContent = error.message;
@@ -291,6 +307,11 @@
     if (btn) openStory(btn.dataset.storyId);
   });
 
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    stopStoryAnalytics?.();
+    stopStoryAnalytics = undefined;
+  });
   $('vl-d-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => {
     if (e.target !== dialog) return;
