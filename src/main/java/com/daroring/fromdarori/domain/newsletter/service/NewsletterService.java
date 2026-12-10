@@ -3,17 +3,21 @@ package com.daroring.fromdarori.domain.newsletter.service;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterDetailResponse;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterDetailResponse.Quiz;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterDetailResponse.Section;
+import com.daroring.fromdarori.domain.newsletter.dto.NewsletterDetailResponse.Story;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterListResponse;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterListResponse.Item;
 import com.daroring.fromdarori.domain.newsletter.dto.NewsletterYearsResponse;
 import com.daroring.fromdarori.domain.newsletter.entity.Newsletter;
 import com.daroring.fromdarori.domain.newsletter.entity.NewsletterStatus;
+import com.daroring.fromdarori.domain.newsletter.entity.NewsletterStory;
 import com.daroring.fromdarori.domain.newsletter.repository.NewsletterRepository;
+import com.daroring.fromdarori.domain.newsletter.repository.NewsletterStoryRepository;
 import com.daroring.fromdarori.domain.story.dto.PublishedStoryContent;
 import java.time.Year;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,6 +33,7 @@ import tools.jackson.databind.ObjectMapper;
 public class NewsletterService {
 
     private final NewsletterRepository newsletterRepository;
+    private final NewsletterStoryRepository newsletterStoryRepository;
     private final ObjectMapper objectMapper;
 
     public NewsletterYearsResponse getPublishedYears() {
@@ -79,10 +84,17 @@ public class NewsletterService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "발행호를 찾을 수 없습니다."));
         var issue = newsletter.getPublishedAt().atZoneSameInstant(Newsletter.ISSUE_ZONE);
         boolean isLatest = findLatestPublished().map(Newsletter::getId).filter(newsletterId::equals).isPresent();
+        var publishedIdsByOrder = newsletterStoryRepository.findIncludedStories(List.of(newsletterId)).stream()
+                .collect(Collectors.toMap(NewsletterStory::getDisplayOrder, NewsletterStory::getId));
         List<Section> sections = PublishedStoryContent.inDisplayOrder(objectMapper.readTree(newsletter.getContentSnapshot()).path("sections"))
                 .map(section -> new Section(section.path("title").asString(""),
                         PublishedStoryContent.inDisplayOrder(section.path("stories"))
-                                .map(story -> PublishedStoryContent.fromSnapshot(newsletterId, story)).toList()))
+                                .map(story -> Story.from(
+                                        story.path("displayOrder").isIntegralNumber()
+                                                ? publishedIdsByOrder.get(story.path("displayOrder").asInt())
+                                                : null,
+                                        PublishedStoryContent.fromSnapshot(newsletterId, story)))
+                                .toList()))
                 .filter(section -> !section.stories().isEmpty())
                 .toList();
         return new NewsletterDetailResponse(newsletterId, issue.getYear(), issue.getMonthValue(),

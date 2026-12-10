@@ -123,3 +123,5 @@
   .visitor-page .visitor-footer-info { flex-wrap: wrap; gap: 12px; }
   .visitor-page .visitor-contact { overflow-wrap: anywhere; }
 }
+
+.story-analytics-end { display: block; height: 1px; }
